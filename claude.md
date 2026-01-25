@@ -10,6 +10,10 @@
 
 | Commit | Description |
 |--------|-------------|
+| `5236e67` | Add language selection (Traditional Chinese / English) to web app |
+| `9dc73a2` | Add dynamic landing zone decision based on battle development |
+| `cd7cd61` | Change default role assignments: China to Grok, Referee to ChatGPT |
+| `6090efe` | Update claude.md with comprehensive development progress |
 | `d2ab2c9` | Make landing zone strategy optional with checkbox control |
 | `bd81046` | Update README with landing zone comparison and eastern analysis |
 | `89406d5` | Update README with new features documentation |
@@ -22,32 +26,52 @@
 
 ## Current Features
 
-### 1. AI Roundtable Discussion
+### 1. Web App - Multi-language Support (NEW)
+- **Languages**: Traditional Chinese (zh-TW), English (en)
+- **Default**: Traditional Chinese
+- **Selector Locations**: Login page, Sidebar
+- **Persistence**: Session state
+
+### 2. AI Roundtable Discussion
 - Multi-AI participation: ChatGPT (GPT-4o), Claude, Gemini, Grok
 - Multi-round discussion with cross-AI visibility
 - Automatic consensus generation
 - Parallel API requests for efficiency
 - Flexible AI and round configuration
 
-### 2. Taiwan Strait Wargame Simulation
+### 3. Taiwan Strait Wargame Simulation
 
 #### Core Mechanics
 - Turn-based military simulation
 - Multi-party role-playing (China, Taiwan, USA, Referee)
 - Axis vs Allied Powers confrontation
 
+#### Default Role Assignments
+| Role | Default AI | Reason |
+|------|-----------|--------|
+| China (Attacker) | Grok | Fewer content restrictions |
+| Taiwan (Defender) | Claude | Strong analysis |
+| USA (Intervener) | Gemini | Multimodal capability |
+| Referee (Assessor) | ChatGPT | Neutral evaluation |
+
 #### Phases
 - **Gray Zone Phase**: Pre-war coast guard conflicts, cyber attacks, military exercises
 - **War Phase**: Full military engagement
 
-#### Landing Zone Strategy (Optional - Checkbox)
+#### Dynamic Landing Zone Decision (NEW)
 | Option | Emoji | Description | Territory Loss Rate |
 |--------|-------|-------------|---------------------|
-| Undecided | ⏳ | Landing not yet launched | 0.5x |
+| Undecided | ⏳ | Landing not yet launched, AI decides dynamically | 0.5x |
 | North | 🎯 | Assault on Taipei via Taoyuan/New Taipei | 1.2x |
 | Central | ✂️ | Cut north-south supply lines via Taichung | 1.0x |
 | South | ⚓ | Capture Kaohsiung naval base | 0.9x |
 | Multi-point | 🔱 | Dispersed attack on all fronts | 1.3x |
+
+**Dynamic Decision Flow:**
+1. When landing_zone is "undecided", China AI receives landing decision prompt each turn
+2. China can announce landing by saying: 「發動登陸作戰」+ location
+3. System detects keywords and updates landing_zone
+4. Landing announcement is displayed in turn results
 
 #### Civilian Casualty Tracking
 - **Regional tracking**: North (10.5M), Central (5.5M), South (6.3M), East (1.2M)
@@ -78,7 +102,7 @@
 
 ```
 roundtable/
-├── app.py                    # Streamlit web app (main UI)
+├── app.py                    # Streamlit web app (main UI) - with i18n
 ├── main.py                   # Roundtable CLI entry point
 ├── wargame.py                # Wargame CLI entry point
 ├── config.py                 # Configuration (API keys, models)
@@ -93,7 +117,7 @@ roundtable/
 │   ├── __init__.py
 │   ├── discussion.py         # Discussion engine
 │   ├── consensus.py          # Consensus generator
-│   └── wargame_engine.py     # Wargame engine (1700+ lines)
+│   └── wargame_engine.py     # Wargame engine (1800+ lines)
 ├── utils/
 │   ├── __init__.py
 │   └── formatting.py         # Output formatting
@@ -109,74 +133,38 @@ roundtable/
 
 ## Recent Changes (2026-01-26)
 
-### Dynamic Landing Zone Decision System
+### 1. Multi-language Support (Latest)
 
-**Change**: Landing operations are now dynamically decided based on battle development.
+**Features:**
+- TRANSLATIONS dictionary with 80+ UI strings in zh-TW and en
+- Language selector on login page and sidebar
+- `t()` helper function for easy translation access
+- Session state persistence for language preference
 
-**Features**:
-1. **Optional Pre-determined Landing**: Checkbox in UI to pre-select landing zone
-2. **Dynamic Decision**: When undecided, China AI decides when/where to land during simulation
-3. **Landing Announcement**: China can declare landing operations mid-game
-4. **State Tracking**: `landing_launched` flag tracks whether landing has occurred
+**Translated Sections:**
+- Login page (password, buttons, errors)
+- Sidebar (mode selection, models, logout)
+- Roundtable UI (questions, rounds, consensus)
+- Wargame UI (roles, landing zones, settings)
+- Token usage statistics
+- All error messages
 
-**UI Behavior**:
-- ☐ **Unchecked (Default)**: 登陸作戰尚未發動
-  - China AI receives prompt asking about landing decision each turn
-  - Can announce landing at any time during war phase
-  - Balanced effects until landing is launched
+### 2. Dynamic Landing Zone Decision
 
-- ☑ **Checked**: 預設登陸地點
-  - User selects specific landing zone
-  - Landing effects apply immediately
+**Features:**
+- `landing_launched` flag tracks landing status
+- `_check_landing_decision()` parses China's response for landing keywords
+- `_announce_landing()` generates landing announcement
+- China AI prompt includes landing options when undecided
 
-**Code Changes**:
+**Landing Keywords Detected:**
+- 發動登陸、登陸作戰、兩棲登陸、搶灘、登陸行動
 
-```python
-# wargame_engine.py - Landing decision check
-def _check_landing_decision(self, china_response: str) -> Optional[str]:
-    """Check if China has decided to launch a landing operation."""
-    landing_keywords = ["發動登陸", "登陸作戰", "兩棲登陸", "搶灘", "登陸行動"]
-    # Parse response for landing zone selection
-    # Returns: "north", "central", "south", "multi", or None
+### 3. Role Assignment Changes
 
-# China AI prompt includes landing decision context when undecided:
-🚢 【登陸作戰決策】
-目前尚未發動登陸作戰。你可以選擇：
-- 繼續以導彈、空襲、封鎖等方式消耗台灣
-- 宣布發動登陸作戰，並選擇登陸地點
-```
-
-**Landing Announcement Output**:
-```
-🚢🚢🚢 【登陸作戰發動】 🚢🚢🚢
-解放軍宣布發動登陸作戰！
-📍 登陸策略：{emoji} {name}
-📋 作戰描述：{description}
-```
-
----
-
-## Faction Setup
-
-### Axis Powers
-| Country | Role |
-|---------|------|
-| China | Main attacker - PLA unification operation |
-| Russia | Far East support - Nuclear deterrence, NATO distraction |
-| North Korea | Missile threat - Distracts US forces, threatens Japan |
-| Belarus | Intelligence support - Diplomatic coordination |
-| Iran | Middle East distraction - Drone supply |
-
-### Allied Forces
-| Country | Role |
-|---------|------|
-| Taiwan | Defender - ROC Armed Forces |
-| USA | Allied Commander - Indo-Pacific Command |
-| Japan | Regional logistics - JSDF, faces NK threat |
-| Australia | Submarine ops - Special forces support |
-| UK | Carrier support - Royal Navy long-range |
-| Philippines | Base support - South China Sea monitoring |
-| New Zealand | Logistics - Humanitarian assistance |
+**New Defaults:**
+- China: Grok (fewer content restrictions)
+- Referee: ChatGPT (neutral evaluation)
 
 ---
 
@@ -217,12 +205,13 @@ streamlit run app.py
 
 ## TODO / Future Improvements
 
-- [ ] Dynamic landing zone selection by AI during simulation (based on battle development)
+- [ ] Add more languages (Simplified Chinese, Japanese)
+- [ ] Dynamic landing zone selection by AI during simulation (improved)
 - [ ] More granular special operations timing
 - [ ] Enhanced refugee/humanitarian tracking
-- [ ] Multi-language support for prompts
 - [ ] Save/load simulation state
 - [ ] Export simulation results to PDF/JSON
+- [ ] Wargame engine localization (prompts in selected language)
 
 ---
 
@@ -245,5 +234,7 @@ XAI_API_KEY = "..."
 
 - Requires API keys for at least 2 AI models
 - ChatGPT may refuse sensitive role-playing (e.g., China attacker role)
+- Grok recommended for China role due to fewer content restrictions
 - Wargame results are for entertainment/research only, not military predictions
 - Recommend Python 3.10+
+- Default language: Traditional Chinese (zh-TW)

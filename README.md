@@ -6,6 +6,11 @@ A Python application that enables ChatGPT, Claude, Gemini, and Grok to discuss q
 
 ## Features
 
+### Web App
+- **Multi-language Support**: Traditional Chinese (繁體中文) and English
+- **Language Selector**: Available on login page and sidebar
+- **Default Language**: Traditional Chinese
+
 ### AI Roundtable Discussion
 - **Multi-AI Participation**: Supports ChatGPT (GPT-4o), Claude, Gemini, and Grok
 - **Multi-round Discussion**: AIs can see each other's responses and engage in discussions
