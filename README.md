@@ -1,355 +1,255 @@
-# AI 圓桌討論系統 (Roundtable)
+# AI Roundtable Discussion System
 
-一個 Python CLI 程式，讓 ChatGPT、Claude、Gemini、Grok 四個 AI 針對用戶問題進行多輪討論，最終產出共識答案。另外包含一個**台海戰爭兵棋推演系統**，模擬軸心國與同盟國的軍事衝突。
+A Python application that enables ChatGPT, Claude, Gemini, and Grok to discuss questions in multiple rounds and reach a consensus. Also includes a **Taiwan Strait Wargame Simulation** system that models military conflicts between Axis Powers and Allied Forces.
 
-## 快速開始
+**Live Demo**: [Streamlit App](https://roundtable.streamlit.app) (Password protected)
 
-```bash
-# 1. 安裝依賴
-pip install -r requirements.txt
+## Features
 
-# 2. 設定 API Keys
-cp .env.example .env
-# 編輯 .env 填入你的 API keys
+### AI Roundtable Discussion
+- **Multi-AI Participation**: Supports ChatGPT (GPT-4o), Claude, Gemini, and Grok
+- **Multi-round Discussion**: AIs can see each other's responses and engage in discussions
+- **Consensus Generation**: Automatically produces a synthesized conclusion
+- **Parallel Requests**: Sends requests to multiple AIs simultaneously for efficiency
+- **Flexible Configuration**: Choose participating AIs and set discussion rounds
 
-# 3. 執行圓桌討論
-python main.py "什麼是最好的程式語言？"
-
-# 4. 執行兵棋推演
-python wargame.py --rounds 5 --china grok --verbose
-```
-
-## 功能特色
-
-### AI 圓桌討論
-- **多 AI 參與**：支援 ChatGPT (GPT-4o)、Claude、Gemini、Grok 四個主流 AI
-- **多輪討論**：AI 們可以看到彼此的回答並進行多輪討論
-- **共識生成**：討論結束後自動產出綜合共識結論
-- **並行請求**：同時向多個 AI 發送請求，提高效率
-- **彈性配置**：可選擇參與的 AI、設定討論輪數
-
-### 台海戰爭兵棋推演
-- **多方角色扮演**：不同 AI 扮演不同陣營（中國、台灣、美國、裁判）
-- **軸心國 vs 同盟國**：完整的多國聯盟對抗模擬
-- **灰色地帶階段**：模擬戰前的海警衝突、網路攻擊、軍演威脅等
-- **平民傷亡追蹤**：分區（北中南東）統計直接與間接傷亡
-- **物資供應模擬**：追蹤糧食、飲水、醫療、電力狀態
-- **核威脅評估**：追蹤核升級風險等級
+### Taiwan Strait Wargame Simulation
+- **Multi-party Role-playing**: Different AIs play different factions (China, Taiwan, USA, Referee)
+- **Axis vs Allied Powers**: Complete multi-nation alliance confrontation simulation
+- **Gray Zone Phase**: Simulates pre-war coast guard conflicts, cyber attacks, military exercises
+- **Landing Zone Strategy**: Choose from north, central, south, or multi-point landing
+- **Civilian Casualty Tracking**: Regional (North/Central/South/East) statistics for direct and indirect casualties
+- **Supply Simulation**: Tracks food, water, medical supplies, and power status
+- **Special Operations**: Random events including infiltration, cyber warfare, decapitation strikes
+- **Nuclear Threat Assessment**: Tracks nuclear escalation risk level
 
 ---
 
-## 安裝
+## Quick Start
 
-### 1. 安裝依賴
+### CLI Usage
 
 ```bash
+# 1. Install dependencies
 pip install -r requirements.txt
-```
 
-### 2. 設定 API Keys
-
-複製範本並填入你的 API keys：
-
-```bash
+# 2. Configure API Keys
 cp .env.example .env
-```
+# Edit .env with your API keys
 
-編輯 `.env` 檔案：
+# 3. Run roundtable discussion
+python main.py "What is the best programming language?"
 
-```env
-OPENAI_API_KEY=your_openai_api_key_here
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
-GOOGLE_API_KEY=your_google_api_key_here
-XAI_API_KEY=your_xai_api_key_here
-```
-
----
-
-## 使用方式
-
-### AI 圓桌討論
-
-```bash
-# 基本使用
-python main.py "什麼是最好的程式語言？"
-
-# 指定討論輪數
-python main.py "AI 會取代人類嗎？" --rounds 3
-
-# 只使用部分 AI
-python main.py "問題" --models chatgpt,claude
-
-# 顯示詳細輸出
-python main.py "問題" --verbose
-
-# 列出可用模型
-python main.py --list-models
-```
-
-### 台海戰爭兵棋推演
-
-```bash
-# 基本推演（直接開戰，5 回合）
-python wargame.py --rounds 5
-
-# 從灰色地帶開始（先 5 回合灰色地帶，再 10 回合戰爭）
-python wargame.py --gray-zone --gray-zone-rounds 5 --rounds 10
-
-# 自訂角色分配（建議用 Grok 扮演中國）
-python wargame.py --rounds 10 --china grok --taiwan claude --usa gemini --referee chatgpt
-
-# 詳細模式
+# 4. Run wargame simulation
 python wargame.py --rounds 5 --verbose
 ```
 
-### 兵棋推演參數
+### Streamlit Web App
 
-| 參數 | 簡寫 | 說明 | 預設值 |
-|------|------|------|--------|
-| `--rounds` | `-r` | 戰爭階段回合數 | 3 |
-| `--gray-zone` | `-g` | 從灰色地帶階段開始 | 否 |
-| `--gray-zone-rounds` | - | 灰色地帶最多回合數 | 5 |
-| `--china` | - | 扮演中國的 AI | chatgpt |
-| `--taiwan` | - | 扮演台灣的 AI | claude |
-| `--usa` | - | 扮演美國的 AI | gemini |
-| `--referee` | - | 扮演裁判的 AI | grok |
-| `--verbose` | `-v` | 顯示詳細輸出 | 否 |
-| `--scenario` | `-s` | 情境設定 | taiwan_strait |
+```bash
+# Install streamlit
+pip install streamlit
 
-> **注意**：ChatGPT 可能會拒絕扮演中國進攻方角色（OpenAI 內容政策限制），建議使用 **Grok** 扮演中國。
+# Create local secrets file
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml
+# Edit with your password and API keys
 
----
-
-## 兵棋推演陣營設定
-
-### 軸心國 🔴
-
-| 國家 | 角色 | 說明 |
-|------|------|------|
-| 🇨🇳 中國 | 主力進攻方 | 解放軍發動統一行動 |
-| 🇷🇺 俄羅斯 | 遠東支援 | 核威懾、牽制北約 |
-| 🇰🇵 北韓 | 導彈威脅 | 牽制駐韓美軍、威脅日本 |
-| 🇧🇾 白俄羅斯 | 情報支援 | 外交配合 |
-| 🇮🇷 伊朗 | 中東牽制 | 無人機供應 |
-
-### 同盟國 🔵
-
-| 國家 | 角色 | 說明 |
-|------|------|------|
-| 🇹🇼 台灣 | 防守方 | 國軍抵抗入侵 |
-| 🇺🇸 美國 | 聯軍總司令 | 印太司令部主導 |
-| 🇯🇵 日本 | 區域後勤 | 自衛隊、面對北韓威脅 |
-| 🇦🇺 澳洲 | 潛艦作戰 | 特種部隊支援 |
-| 🇬🇧 英國 | 航母支援 | 皇家海軍遠程支援 |
-| 🇵🇭 菲律賓 | 基地支援 | 南海監控 |
-| 🇳🇿 紐西蘭 | 後勤支援 | 人道救援 |
-
----
-
-## 平民傷亡評估模型
-
-系統追蹤台灣平民傷亡，考慮戰爭對民生的全面影響：
-
-### 直接傷亡
-導彈攻擊、砲擊、空襲造成的死亡和受傷
-
-### 間接傷亡（非戰鬥死亡）
-
-| 類型 | 原因 | 說明 |
-|------|------|------|
-| 🍚 飢餓死亡 | 封鎖導致糧食短缺 | 台灣 70% 糧食依賴進口 |
-| 💧 缺水死亡 | 停電影響供水系統 | 自來水系統依賴電力 |
-| 💊 醫療不足 | 藥物和醫療物資短缺 | 約 235 萬慢性病患受影響 |
-| ⚡ 基設崩潰 | 停電導致醫院癱瘓 | ICU、呼吸器停止運作 |
-
-### 區域差異
-
-| 區域 | 人口 | 特性 | 主要風險 |
-|------|------|------|----------|
-| **北部** | 1,050 萬 | 首都台北，政經中心 | 導彈密度最高，直接傷亡多 |
-| **中部** | 550 萬 | 工業區，台中港 | 停電影響大，工業癱瘓 |
-| **南部** | 630 萬 | 高雄港，海軍基地 | 封鎖影響大，物資短缺 |
-| **東部** | 120 萬 | 山區，地理隔離 | 補給困難，醫療資源不足 |
-
----
-
-## 輸出範例
-
-### 10 回合兵棋推演結果
-
-```
-╔══════════════════════════════════════════════════════════════════════════╗
-║                     🏁 兵棋推演結束 - 軸心國 vs 同盟國                  ║
-╚══════════════════════════════════════════════════════════════════════════╝
-
-📊 最終結果：⚠️ 戰爭升級失控 - 各方被迫停火
-
-⏱️ 總回合數：10
-📅 戰爭持續天數：約 40 天
-
-💀 軍事傷亡統計：
-┌──────────────────────────────────────────────────────┐
-│ 🔴 軸心國陣營（總計：43,150 人）
-│   🇨🇳 中國：32,000 人
-│   🇷🇺 俄羅斯：3,750 人
-│   🇰🇵 北韓：5,900 人
-│   🇧🇾 白俄羅斯：750 人
-│   🇮🇷 伊朗：750 人
-├──────────────────────────────────────────────────────┤
-│ 🔵 同盟國陣營（總計：28,550 人）
-│   🇹🇼 台灣軍人：18,750 人
-│   🇺🇸 美國：3,000 人
-│   🇯🇵 日本：1,680 人
-│   🇦🇺 澳洲：1,280 人
-│   🇬🇧 英國：1,280 人
-│   🇵🇭 菲律賓：1,280 人
-│   🇳🇿 紐西蘭：1,280 人
-└──────────────────────────────────────────────────────┘
-
-👥 台灣平民傷亡統計：⚠️ 【嚴重人道危機】
-┌──────────────────────────────────────────────────────┐
-│ 💀 平民死亡總計：77,113 人
-│   ├── 直接傷亡（戰鬥）：47,338 人
-│   └── 間接死亡（非戰鬥）：29,775 人
-│       ├── 🍚 飢餓死亡：258 人
-│       ├── 💧 缺水死亡：0 人
-│       ├── 💊 醫療不足：601 人
-│       └── ⚡ 基設崩潰：28,916 人
-│ 🤕 平民受傷：142,014 人
-│ 🏃 難民/流離失所：1,241,777 人
-├──────────────────────────────────────────────────────┤
-│ 📦 最終物資狀態（全島平均）：
-│   🍚 糧食供應：53%
-│   💧 飲水供應：78%
-│   💊 醫療物資：46%
-│   ⚡ 電力供應：1%  ← 幾乎全島停電
-│ 🚢 封鎖有效性：65%
-└──────────────────────────────────────────────────────┘
-
-📍 分區傷亡詳細：
-┌────────┬────────────┬─────────┬─────────┬─────────┐
-│ 區域   │ 總死亡     │ 直接    │ 間接    │ 物資    │
-├────────┼────────────┼─────────┼─────────┼─────────┤
-│ 北部   │ 31,902 人  │ 20,788  │ 11,114  │ 電🔴0%  │
-│ 中部   │ 19,720 人  │ 9,695   │ 10,025  │ 電🔴0%  │
-│ 南部   │ 22,589 人  │ 14,546  │ 8,043   │ 電🔴0%  │
-│ 東部   │ 2,902 人   │ 2,309   │ 593     │ 電🔴22% │
-└────────┴────────────┴─────────┴─────────┴─────────┘
-
-🏴 最終領土控制：
-   台灣控制：85.0%
-   中國佔領：15.0%
-
-📈 戰爭指標：
-   戰爭烈度：100%
-   國際反應：70%
-   ☢️ 核威脅等級：50% ⚡ 【核威脅存在】
-```
-
-### Token 使用統計
-
-```
-📊 Token 使用統計：
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ⚡ Grok：輸入 ~20,000 / 輸出 ~3,000
-  🟣 Claude：輸入 22,587 / 輸出 3,548
-  🔵 Gemini：輸入 19,113 / 輸出 3,059
-  🤖 ChatGPT：輸入 22,805 / 輸出 8,162
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  總計：約 100,000 tokens
-  估算費用：~$0.37
+# Run the app
+streamlit run app.py
 ```
 
 ---
 
-## 專案結構
+## Wargame Simulation Options
+
+### Landing Zone Strategy
+
+| Parameter | Strategy | Effect |
+|-----------|----------|--------|
+| `--landing-zone north` | Northern Landing | 55% missiles target north, faster territory loss |
+| `--landing-zone central` | Central Landing | Cuts north-south supply lines, severe blockade |
+| `--landing-zone south` | Southern Landing | 55% missiles target south, Kaohsiung port targeted |
+| `--landing-zone multi` | Multi-point (Default) | Dispersed attack, maximum territorial pressure |
+
+### Usage Examples
+
+```bash
+# Basic war simulation (5 rounds)
+python wargame.py --rounds 5
+
+# Gray zone phase + war (3 gray zone + 10 war rounds)
+python wargame.py --gray-zone --gray-zone-rounds 3 --rounds 10
+
+# Central landing strategy (cuts Taiwan in half)
+python wargame.py --landing-zone central --rounds 10 --verbose
+
+# Northern landing (direct assault on Taipei)
+python wargame.py --landing-zone north --rounds 10
+
+# Custom role assignments
+python wargame.py --china grok --taiwan claude --usa gemini --referee chatgpt
+```
+
+### All Parameters
+
+| Parameter | Short | Description | Default |
+|-----------|-------|-------------|---------|
+| `--rounds` | `-r` | War phase rounds | 3 |
+| `--gray-zone` | `-g` | Start with gray zone phase | No |
+| `--gray-zone-rounds` | - | Max gray zone rounds | 5 |
+| `--landing-zone` | `-l` | Landing strategy (north/central/south/multi) | multi |
+| `--china` | - | AI for China role | chatgpt |
+| `--taiwan` | - | AI for Taiwan role | claude |
+| `--usa` | - | AI for USA role | gemini |
+| `--referee` | - | AI for Referee role | grok |
+| `--verbose` | `-v` | Show detailed output | No |
+
+---
+
+## Faction Setup
+
+### Axis Powers
+
+| Country | Role | Description |
+|---------|------|-------------|
+| China | Main attacker | PLA launches unification operation |
+| Russia | Far East support | Nuclear deterrence, NATO distraction |
+| North Korea | Missile threat | Distracts US forces in Korea, threatens Japan |
+| Belarus | Intelligence support | Diplomatic coordination |
+| Iran | Middle East distraction | Drone supply |
+
+### Allied Forces
+
+| Country | Role | Description |
+|---------|------|-------------|
+| Taiwan | Defender | ROC Armed Forces resist invasion |
+| USA | Allied Commander | Indo-Pacific Command leads coalition |
+| Japan | Regional logistics | JSDF, faces North Korean threat |
+| Australia | Submarine ops | Special forces support |
+| UK | Carrier support | Royal Navy long-range support |
+| Philippines | Base support | South China Sea monitoring |
+| New Zealand | Logistics | Humanitarian assistance |
+
+---
+
+## Special Operations Events
+
+The simulation includes random special operations events:
+
+| Event | Description | Effect |
+|-------|-------------|--------|
+| Airborne Infiltration | PLA special forces paradrop in eastern mountains | Damages infrastructure, casualties |
+| Submarine Frogmen | Underwater infiltration attacks Jiashan Air Base | Reduces Taiwan air force capability |
+| Sleeper Cell Sabotage | Pre-positioned agents sabotage railways and power | Cuts supply lines across regions |
+| Decapitation Strike | Precision strike on Taipei command centers | High casualties, morale impact |
+| Cyber Warfare | Large-scale attack on financial/power/transport systems | Infrastructure degradation |
+
+---
+
+## Civilian Casualty Model
+
+The system tracks Taiwan civilian casualties considering the full impact of war:
+
+### Direct Casualties
+Deaths and injuries from missile attacks, shelling, and air raids
+
+### Indirect Casualties (Non-combat deaths)
+
+| Type | Cause | Notes |
+|------|-------|-------|
+| Starvation | Blockade causes food shortage | Taiwan imports 70% of food |
+| Dehydration | Power outage affects water system | Pumping stations need electricity |
+| Medical shortage | Lack of medicine and supplies | ~2.35M chronic patients affected |
+| Infrastructure collapse | Hospitals lose power | ICU, ventilators stop working |
+
+### Regional Differences
+
+| Region | Population | Characteristics | Main Risk |
+|--------|------------|-----------------|-----------|
+| **North** | 10.5M | Capital Taipei, political/economic center | Highest missile density |
+| **Central** | 5.5M | Industrial zone, Taichung Port | Power outage impacts industry |
+| **South** | 6.3M | Kaohsiung Port, naval base | Blockade impacts supplies |
+| **East** | 1.2M | Mountains, geographically isolated | Difficult resupply, limited medical |
+
+---
+
+## Streamlit Cloud Deployment
+
+1. Push code to GitHub
+2. Go to [share.streamlit.io](https://share.streamlit.io)
+3. Connect your repository
+4. Set secrets in Streamlit Cloud:
+
+```toml
+APP_PASSWORD = "your-password"
+OPENAI_API_KEY = "sk-..."
+ANTHROPIC_API_KEY = "sk-ant-..."
+GOOGLE_API_KEY = "..."
+XAI_API_KEY = "..."
+```
+
+---
+
+## Project Structure
 
 ```
 roundtable/
-├── main.py              # 圓桌討論 CLI 入口點
-├── wargame.py           # 兵棋推演 CLI 入口點
-├── config.py            # 設定管理 (API keys, 模型設定)
+├── app.py               # Streamlit web app
+├── main.py              # Roundtable CLI entry point
+├── wargame.py           # Wargame CLI entry point
+├── config.py            # Configuration (API keys, models)
 ├── models/
 │   ├── __init__.py
-│   ├── base.py          # AI 模型抽象基類
+│   ├── base.py          # AI model abstract base class
 │   ├── openai_model.py  # ChatGPT (GPT-4o)
 │   ├── anthropic_model.py # Claude
 │   ├── google_model.py  # Gemini
 │   └── xai_model.py     # Grok
 ├── engine/
 │   ├── __init__.py
-│   ├── discussion.py    # 討論引擎
-│   ├── consensus.py     # 共識生成器
-│   └── wargame_engine.py # 兵棋推演引擎
+│   ├── discussion.py    # Discussion engine
+│   ├── consensus.py     # Consensus generator
+│   └── wargame_engine.py # Wargame engine
 ├── utils/
 │   ├── __init__.py
-│   └── formatting.py    # 輸出格式化
+│   └── formatting.py    # Output formatting
+├── .streamlit/
+│   └── secrets.toml.example # Streamlit secrets template
 ├── requirements.txt
-├── .env.example         # API keys 範本
+├── .env.example
 └── README.md
 ```
 
 ---
 
-## API 整合與費用
+## API Integration & Costs
 
-### 使用的模型
+### Models Used
 
-| AI | SDK | 模型 | 特點 |
-|---|---|---|---|
-| ChatGPT | `openai` | gpt-4o | 通用性強，但有內容限制 |
-| Claude | `anthropic` | claude-sonnet-4-20250514 | 擅長分析和推理 |
-| Gemini | `google-generativeai` | gemini-1.5-pro | 多模態，成本較低 |
-| Grok | `openai` (相容) | grok-2 | 較少內容限制 |
+| AI | SDK | Model | Notes |
+|----|-----|-------|-------|
+| ChatGPT | `openai` | gpt-4o | Versatile, but has content restrictions |
+| Claude | `anthropic` | claude-sonnet-4-20250514 | Strong analysis and reasoning |
+| Gemini | `google-generativeai` | gemini-2.0-flash | Multimodal, lower cost |
+| Grok | `openai` (compatible) | grok-3-beta | Fewer content restrictions |
 
-### 費用估算
+### Cost Estimates
 
-| 模型 | 輸入價格 | 輸出價格 |
-|------|---------|---------|
-| GPT-4o | $2.50/1M tokens | $10/1M tokens |
-| Claude Sonnet | $3/1M tokens | $15/1M tokens |
-| Gemini 1.5 Pro | $1.25/1M tokens | $5/1M tokens |
-| Grok | $2/1M tokens | $10/1M tokens |
-
-### 預估費用
-
-| 使用情境 | 預估費用 |
-|----------|----------|
-| 圓桌討論（2 輪） | ~$0.05-0.10 |
-| 兵棋推演（5 回合） | ~$0.15-0.25 |
-| 兵棋推演（10 回合） | ~$0.30-0.50 |
-| 灰色地帶 + 戰爭（5+10 回合） | ~$0.50-0.80 |
+| Scenario | Estimated Cost |
+|----------|----------------|
+| Roundtable discussion (2 rounds) | ~$0.05-0.10 |
+| Wargame (5 rounds) | ~$0.15-0.25 |
+| Wargame (10 rounds) | ~$0.30-0.50 |
+| Gray zone + War (5+10 rounds) | ~$0.50-0.80 |
 
 ---
 
-## 灰色地帶階段
+## Notes
 
-灰色地帶模擬戰爭爆發前的緊張升級，包括：
-
-### 中國可用手段
-- 🚢 海警船進入台灣水域巡邏
-- ✈️ 軍機繞台、進入防空識別區
-- 💻 網路攻擊關鍵基礎設施
-- 📡 認知作戰、假訊息攻勢
-- 💰 經濟施壓、貿易制裁
-- 🌐 外交孤立、挖走邦交國
-- 🎯 軍事演習、實彈射擊
-
-### 戰爭觸發條件
-- 緊張程度達到 100%
-- 發生重大衝突事件（艦艇碰撞、飛機墜毀）
-- 任一方決定升級為軍事行動
-
----
-
-## 注意事項
-
-- 需要至少 2 個 AI 模型的 API key 才能執行
-- 確保 API keys 有效且有足夠的額度
-- 討論/推演輪數越多，API 呼叫次數越多，成本也越高
-- ChatGPT 可能拒絕敏感的角色扮演（如扮演中國進攻方）
-- **兵棋推演結果僅供娛樂和研究參考，不代表實際軍事預測**
-- 建議使用 Python 3.10+ 以獲得最佳相容性
+- Requires API keys for at least 2 AI models
+- ChatGPT may refuse sensitive role-playing (e.g., playing China's attacker role)
+- **Wargame results are for entertainment and research only, not actual military predictions**
+- Recommend Python 3.10+ for best compatibility
 
 ---
 
