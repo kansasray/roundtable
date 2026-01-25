@@ -66,7 +66,8 @@ class Config:
         if not key:
             try:
                 import streamlit as st
-                key = st.secrets.get(env_var, "")
+                if env_var in st.secrets:
+                    key = st.secrets[env_var]
             except Exception:
                 pass
         return key
