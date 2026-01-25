@@ -71,6 +71,17 @@ streamlit run app.py
 | `--landing-zone south` | Southern Landing | 55% missiles target south, Kaohsiung port targeted |
 | `--landing-zone multi` | Multi-point (Default) | Dispersed attack, maximum territorial pressure |
 
+### Landing Zone Impact Comparison (8-round simulation)
+
+| Region | Multi-point | Central Landing | Difference |
+|--------|-------------|-----------------|------------|
+| **Central Deaths** | 14,230 | **26,193** | +84% |
+| **Starvation Deaths** | 0 | **553** | New |
+| **Medical Deaths** | 169 | **7,707** | +4,460% |
+| **Food Supply** | 64% | **52%** | -12% |
+
+Central landing causes significantly more humanitarian damage by cutting supply lines.
+
 ### Usage Examples
 
 ```bash
@@ -138,11 +149,23 @@ The simulation includes random special operations events:
 
 | Event | Description | Effect |
 |-------|-------------|--------|
-| Airborne Infiltration | PLA special forces paradrop in eastern mountains | Damages infrastructure, casualties |
-| Submarine Frogmen | Underwater infiltration attacks Jiashan Air Base | Reduces Taiwan air force capability |
-| Sleeper Cell Sabotage | Pre-positioned agents sabotage railways and power | Cuts supply lines across regions |
-| Decapitation Strike | Precision strike on Taipei command centers | High casualties, morale impact |
-| Cyber Warfare | Large-scale attack on financial/power/transport systems | Infrastructure degradation |
+| 🪂 Airborne Infiltration | PLA special forces paradrop in eastern mountains | Damages infrastructure, casualties |
+| 🤿 Submarine Frogmen | Underwater infiltration attacks Jiashan Air Base | Reduces Taiwan air force capability |
+| 🕵️ Sleeper Cell Sabotage | Pre-positioned agents sabotage railways and power | Cuts supply lines across regions |
+| 🎯 Decapitation Strike | Precision strike on Taipei command centers | High casualties, morale impact |
+| 💻 Cyber Warfare | Large-scale attack on financial/power/transport systems | Infrastructure degradation |
+
+### Why No Eastern Landing?
+
+Eastern Taiwan is not a viable landing zone due to:
+- **Terrain**: Steep cliffs (Qingshui Cliffs), no suitable beaches
+- **Mountains**: Central Mountain Range (3,000m+) blocks access to western plains
+- **Distance**: PLA would need to sail around Taiwan, exposed to US submarines
+- **No targets**: Low population (1.2M), no major military/economic objectives
+
+The east is only targeted by:
+- 5% of missile strikes (mainly Hualien Air Base)
+- Special forces infiltration (airborne, frogmen)
 
 ---
 
