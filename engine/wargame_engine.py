@@ -1313,12 +1313,83 @@ class WargameEngine:
         if civ.blockade_effectiveness < 70:
             civ.refugees += int(civ.internally_displaced * 0.05)
 
+    def _check_special_operations(self) -> List[str]:
+        """Check for special operations events (e.g., eastern infiltration).
+
+        Returns list of event descriptions that occurred this turn.
+        """
+        import random
+        events = []
+        turn = self.state.turn
+        civ = self.state.civilian_casualties
+
+        # Special forces infiltration chance increases over time
+        # 東部特種部隊滲透
+        infiltration_chance = 0.15 + (turn * 0.05)  # 15% base, +5% per turn
+
+        if random.random() < infiltration_chance:
+            # Determine infiltration type
+            infiltration_type = random.choice([
+                "airborne",      # 空降滲透
+                "submarine",     # 潛艦蛙人
+                "sleeper",       # 預置潛伏人員
+            ])
+
+            if infiltration_type == "airborne":
+                event = "🪂 【特種作戰】解放軍特戰隊空降花蓮山區，破壞通訊設施"
+                # Damage eastern infrastructure
+                civ.east.power_supply = max(0, civ.east.power_supply - 15)
+                civ.east.infrastructure_deaths += random.randint(5, 20)
+                civ.east.direct_deaths += random.randint(10, 30)
+
+            elif infiltration_type == "submarine":
+                event = "🤿 【特種作戰】解放軍蛙人從東部海岸滲透，攻擊佳山基地"
+                # Damage Taiwan air force capability
+                self.state.taiwan.forces["空軍"] = max(0, self.state.taiwan.forces["空軍"] - 3)
+                civ.east.direct_deaths += random.randint(20, 50)
+
+            else:  # sleeper
+                event = "🕵️ 【特種作戰】預置潛伏人員啟動，破壞東部鐵路與電力設施"
+                civ.east.power_supply = max(0, civ.east.power_supply - 10)
+                # Also affects supply to other regions
+                civ.north.food_supply = max(0, civ.north.food_supply - 3)
+                civ.south.food_supply = max(0, civ.south.food_supply - 3)
+
+            events.append(event)
+            self.state.events.append(f"第{turn}回合：{event}")
+
+        # 斬首行動嘗試 (rare, high-impact)
+        if turn >= 3 and random.random() < 0.08:
+            event = "🎯 【斬首行動】解放軍嘗試對台北政軍中心發動精準打擊"
+            civ.north.direct_deaths += random.randint(100, 300)
+            civ.north.power_supply = max(0, civ.north.power_supply - 10)
+            # Slight morale impact
+            self.state.taiwan.morale = max(50, self.state.taiwan.morale - 5)
+            events.append(event)
+            self.state.events.append(f"第{turn}回合：{event}")
+
+        # 網路戰攻擊 (common)
+        if random.random() < 0.25:
+            targets = ["金融系統", "電力調度", "交通管制", "醫療系統", "通訊網路"]
+            target = random.choice(targets)
+            event = f"💻 【網路戰】解放軍對台灣{target}發動大規模網路攻擊"
+            # Small infrastructure impact across all regions
+            for region in [civ.north, civ.central, civ.south, civ.east]:
+                region.power_supply = max(0, region.power_supply - 2)
+            events.append(event)
+            self.state.events.append(f"第{turn}回合：{event}")
+
+        return events
+
     def _update_state_from_assessment(self, assessment: str) -> None:
         """Update game state based on referee's assessment.
 
         This is a simplified version - a full implementation would parse
         the assessment text to extract specific numbers.
         """
+        # Check for special operations events
+        special_ops_events = self._check_special_operations()
+
         # Simulate some state changes per turn
         self.state.war_intensity = min(100, self.state.war_intensity + 10)
         self.state.international_response = min(100, self.state.international_response + 7)
@@ -1456,6 +1527,19 @@ class WargameEngine:
                 results["referee"],
                 "",
             ])
+
+        # Display special operations events from this turn
+        turn_events = [e for e in self.state.events if f"第{results['turn']}回合" in e]
+        if turn_events:
+            output_parts.extend([
+                f"\n⚡ 本回合特殊事件：",
+                separator,
+            ])
+            for event in turn_events:
+                # Remove the turn prefix for display
+                event_text = event.split("：", 1)[1] if "：" in event else event
+                output_parts.append(f"  {event_text}")
+            output_parts.append("")
 
         output_parts.append(self.state.get_situation_report())
 
