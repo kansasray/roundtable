@@ -116,10 +116,10 @@ python wargame.py --china grok --taiwan claude --usa gemini --referee chatgpt
 | `--gray-zone` | `-g` | Start with gray zone phase | No |
 | `--gray-zone-rounds` | - | Max gray zone rounds | 5 |
 | `--landing-zone` | `-l` | Landing strategy (north/central/south/multi) | multi |
-| `--china` | - | AI for China role | chatgpt |
+| `--china` | - | AI for China role | grok |
 | `--taiwan` | - | AI for Taiwan role | claude |
 | `--usa` | - | AI for USA role | gemini |
-| `--referee` | - | AI for Referee role | grok |
+| `--referee` | - | AI for Referee role | chatgpt |
 | `--verbose` | `-v` | Show detailed output | No |
 
 ---

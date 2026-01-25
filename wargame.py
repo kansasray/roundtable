@@ -21,10 +21,10 @@ MODEL_CLASSES = {
 
 # Default role assignments
 DEFAULT_ROLE_ASSIGNMENTS = {
-    "china": "chatgpt",
+    "china": "grok",
     "taiwan": "claude",
     "usa": "gemini",
-    "referee": "grok",
+    "referee": "chatgpt",
 }
 
 # Max rounds limit
@@ -45,7 +45,7 @@ def parse_args() -> argparse.Namespace:
 
 範例：
   python wargame.py --rounds 5
-  python wargame.py --rounds 3 --china chatgpt --taiwan claude --usa gemini --referee grok
+  python wargame.py --rounds 3 --china grok --taiwan claude --usa gemini --referee chatgpt
   python wargame.py --rounds 5 --verbose
         """,
     )

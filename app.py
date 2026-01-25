@@ -20,10 +20,10 @@ MODEL_CLASSES: Dict[str, Type[BaseModel]] = {
 
 # Default role assignments for wargame
 DEFAULT_ROLE_ASSIGNMENTS = {
-    "china": "chatgpt",
+    "china": "grok",
     "taiwan": "claude",
     "usa": "gemini",
-    "referee": "grok",
+    "referee": "chatgpt",
 }
 
 
