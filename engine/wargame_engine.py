@@ -755,17 +755,69 @@ class WargameEngine:
         # Add landing decision context for China if landing not yet launched
         landing_context = ""
         if role == "china" and not self.landing_launched:
-            landing_context = """
-🚢 【登陸作戰決策】
-目前尚未發動登陸作戰。你可以選擇：
-- 繼續以導彈、空襲、封鎖等方式消耗台灣
-- 宣布發動登陸作戰，並選擇登陸地點：
-  • 【北部登陸】從桃園、新北海岸登陸，直取台北
+            # Landing prerequisites
+            MIN_TURNS_FOR_LANDING = 5
+            TAIWAN_AIR_THRESHOLD = 50  # Taiwan air/air defense must be below this
+            TAIWAN_NAVY_THRESHOLD = 40  # Taiwan navy must be below this
+
+            taiwan_air = self.state.taiwan.forces.get("空軍", 100)
+            taiwan_air_defense = self.state.taiwan.forces.get("防空", 100)
+            taiwan_navy = self.state.taiwan.forces.get("海軍", 100)
+            current_turn = self.state.turn
+
+            # Check if prerequisites are met
+            air_suppressed = taiwan_air < TAIWAN_AIR_THRESHOLD and taiwan_air_defense < TAIWAN_AIR_THRESHOLD
+            naval_suppressed = taiwan_navy < TAIWAN_NAVY_THRESHOLD
+            sufficient_turns = current_turn >= MIN_TURNS_FOR_LANDING
+
+            if not sufficient_turns:
+                # Too early - emphasize continued attrition
+                landing_context = f"""
+⏳ 【戰局評估】
+目前為第 {current_turn} 回合，戰事仍處於初期階段。
+兩棲登陸作戰是現代戰爭中最複雜、最危險的軍事行動，歷史上失敗案例眾多。
+當前策略建議：持續以導彈、空襲、海上封鎖削弱台灣防禦能力，為未來可能的登陸創造條件。
+
+📊 登陸作戰前提條件：
+- 制空權：台灣空軍/防空需削弱至 {TAIWAN_AIR_THRESHOLD}% 以下（目前：空軍 {taiwan_air:.0f}%、防空 {taiwan_air_defense:.0f}%）
+- 制海權：台灣海軍需削弱至 {TAIWAN_NAVY_THRESHOLD}% 以下（目前：{taiwan_navy:.0f}%）
+- 作戰準備：至少需要 {MIN_TURNS_FOR_LANDING} 回合的前期作戰（目前：第 {current_turn} 回合）
+"""
+            elif not air_suppressed or not naval_suppressed:
+                # Prerequisites not met - show status
+                air_status = "✅ 已達成" if air_suppressed else f"❌ 未達成（空軍 {taiwan_air:.0f}%、防空 {taiwan_air_defense:.0f}%）"
+                naval_status = "✅ 已達成" if naval_suppressed else f"❌ 未達成（海軍 {taiwan_navy:.0f}%）"
+
+                landing_context = f"""
+⚠️ 【登陸作戰風險評估】
+兩棲登陸需橫渡台灣海峽 180 公里，在敵方岸防火力下搶灘，傷亡風險極高。
+軍事專家普遍認為，未取得制空權與制海權的登陸作戰等同自殺。
+
+📊 登陸作戰前提條件：
+- 制空權：{air_status}
+- 制海權：{naval_status}
+
+💡 建議：繼續消耗台灣防禦力量，待條件成熟再考慮登陸。
+貿然登陸可能導致登陸艦隊遭受毀滅性打擊，重蹈 1949 年金門古寧頭戰役覆轍。
+"""
+            else:
+                # All prerequisites met - landing is now a viable option
+                landing_context = """
+🚢 【登陸作戰窗口開啟】
+經過持續作戰，台灣防空與海軍力量已被大幅削弱，登陸作戰條件逐漸成熟。
+
+⚠️ 重要提醒：即使條件有利，兩棲登陸仍是高風險作戰。你可以選擇：
+
+📌 選項一：持續消耗戰
+繼續以導彈、空襲、封鎖消耗台灣，進一步降低登陸風險。
+
+📌 選項二：發動登陸作戰（風險較高但可加速戰局）
+  • 【北部登陸】從桃園、新北海岸登陸，直取台北（風險最高、決戰性質）
   • 【中部登陸】從台中港登陸，切斷南北補給線
   • 【南部登陸】從高雄港登陸，奪取海軍基地
-  • 【多點登陸】北中南同時登陸，分散守軍
+  • 【多點登陸】北中南同時登陸，分散守軍（資源消耗最大）
 
-如果決定發動登陸，請在回應中明確說明「發動登陸作戰」及登陸地點。
+如決定發動登陸，請明確說明「發動登陸作戰」及選擇的登陸地點。
 """
 
         return f"""{role_info['prompt_prefix']}
@@ -794,13 +846,28 @@ class WargameEngine:
         if self.landing_launched:
             return None
 
-        response_lower = china_response.lower()
-
         # Check for landing announcement keywords
         landing_keywords = ["發動登陸", "登陸作戰", "兩棲登陸", "搶灘", "登陸行動"]
         has_landing = any(kw in china_response for kw in landing_keywords)
 
         if not has_landing:
+            return None
+
+        # Check prerequisites before allowing landing
+        MIN_TURNS_FOR_LANDING = 5
+        TAIWAN_AIR_THRESHOLD = 50
+        TAIWAN_NAVY_THRESHOLD = 40
+
+        taiwan_air = self.state.taiwan.forces.get("空軍", 100)
+        taiwan_air_defense = self.state.taiwan.forces.get("防空", 100)
+        taiwan_navy = self.state.taiwan.forces.get("海軍", 100)
+
+        air_suppressed = taiwan_air < TAIWAN_AIR_THRESHOLD and taiwan_air_defense < TAIWAN_AIR_THRESHOLD
+        naval_suppressed = taiwan_navy < TAIWAN_NAVY_THRESHOLD
+        sufficient_turns = self.state.turn >= MIN_TURNS_FOR_LANDING
+
+        # Reject landing if prerequisites not met
+        if not (air_suppressed and naval_suppressed and sufficient_turns):
             return None
 
         # Determine landing zone from response

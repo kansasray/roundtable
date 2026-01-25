@@ -67,11 +67,20 @@
 | South | ⚓ | Capture Kaohsiung naval base | 0.9x |
 | Multi-point | 🔱 | Dispersed attack on all fronts | 1.3x |
 
+**Landing Prerequisites (NEW):**
+兩棲登陸是高風險作戰，必須滿足以下條件才能發動：
+| Condition | Threshold | Description |
+|-----------|-----------|-------------|
+| 最低回合數 | ≥ 5 回合 | 需要足夠的前期作戰準備 |
+| 制空權 | 台灣空軍 < 50% 且 防空 < 50% | 必須壓制台灣空中力量 |
+| 制海權 | 台灣海軍 < 40% | 必須削弱台灣海軍 |
+
 **Dynamic Decision Flow:**
-1. When landing_zone is "undecided", China AI receives landing decision prompt each turn
-2. China can announce landing by saying: 「發動登陸作戰」+ location
-3. System detects keywords and updates landing_zone
-4. Landing announcement is displayed in turn results
+1. When landing_zone is "undecided", China AI receives situation-aware prompt
+2. If prerequisites NOT met: prompt explains why landing is not advisable
+3. If prerequisites met: China can announce landing by saying 「發動登陸作戰」+ location
+4. System detects keywords AND validates prerequisites before allowing landing
+5. Landing announcement is displayed in turn results
 
 #### Civilian Casualty Tracking
 - **Regional tracking**: North (10.5M), Central (5.5M), South (6.3M), East (1.2M)
@@ -156,6 +165,13 @@ roundtable/
 - `_check_landing_decision()` parses China's response for landing keywords
 - `_announce_landing()` generates landing announcement
 - China AI prompt includes landing options when undecided
+
+**Landing Prerequisites (NEW - More Realistic):**
+- Minimum 5 turns in war phase before landing can be considered
+- Taiwan air force AND air defense must be < 50%
+- Taiwan navy must be < 40%
+- Prompt now explains strategic risks of premature landing
+- System rejects landing attempts if prerequisites not met
 
 **Landing Keywords Detected:**
 - 發動登陸、登陸作戰、兩棲登陸、搶灘、登陸行動
