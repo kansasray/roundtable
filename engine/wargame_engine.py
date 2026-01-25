@@ -738,6 +738,7 @@ class WargameEngine:
             self.landing_zone = "undecided"
         self.state = GameState()
         self.history: List[Dict] = []
+        self.landing_launched = (self.landing_zone != "undecided")  # Track if landing has been launched
 
     def _get_role_prompt(self, role: str, action_context: str) -> str:
         """Generate a prompt for a specific role."""
@@ -751,13 +752,29 @@ class WargameEngine:
                 f"- {h['role']}: {h['summary']}" for h in recent
             )
 
+        # Add landing decision context for China if landing not yet launched
+        landing_context = ""
+        if role == "china" and not self.landing_launched:
+            landing_context = """
+🚢 【登陸作戰決策】
+目前尚未發動登陸作戰。你可以選擇：
+- 繼續以導彈、空襲、封鎖等方式消耗台灣
+- 宣布發動登陸作戰，並選擇登陸地點：
+  • 【北部登陸】從桃園、新北海岸登陸，直取台北
+  • 【中部登陸】從台中港登陸，切斷南北補給線
+  • 【南部登陸】從高雄港登陸，奪取海軍基地
+  • 【多點登陸】北中南同時登陸，分散守軍
+
+如果決定發動登陸，請在回應中明確說明「發動登陸作戰」及登陸地點。
+"""
+
         return f"""{role_info['prompt_prefix']}
 
 目前是第 {self.state.turn} 回合。
 
 {situation}
 {history_text}
-
+{landing_context}
 {action_context}
 
 請宣布你這回合的行動決策，包括：
@@ -766,6 +783,51 @@ class WargameEngine:
 3. 可能的風險評估
 
 請用繁體中文回答，保持簡潔（200字內）。
+"""
+
+    def _check_landing_decision(self, china_response: str) -> Optional[str]:
+        """Check if China has decided to launch a landing operation.
+
+        Returns:
+            Landing zone string if landing is announced, None otherwise
+        """
+        if self.landing_launched:
+            return None
+
+        response_lower = china_response.lower()
+
+        # Check for landing announcement keywords
+        landing_keywords = ["發動登陸", "登陸作戰", "兩棲登陸", "搶灘", "登陸行動"]
+        has_landing = any(kw in china_response for kw in landing_keywords)
+
+        if not has_landing:
+            return None
+
+        # Determine landing zone from response
+        if "北部登陸" in china_response or "桃園" in china_response or "新北" in china_response or "直取台北" in china_response:
+            return "north"
+        elif "中部登陸" in china_response or "台中" in china_response or "切斷" in china_response:
+            return "central"
+        elif "南部登陸" in china_response or "高雄" in china_response or "海軍基地" in china_response:
+            return "south"
+        elif "多點" in china_response or "同時登陸" in china_response or "全面" in china_response:
+            return "multi"
+        else:
+            # Default to multi-point if landing announced but zone unclear
+            return "multi"
+
+    def _announce_landing(self, landing_zone: str) -> str:
+        """Generate landing announcement text."""
+        config = self.LANDING_ZONES[landing_zone]
+        return f"""
+🚢🚢🚢 【登陸作戰發動】 🚢🚢🚢
+
+解放軍宣布發動登陸作戰！
+
+📍 登陸策略：{config['emoji']} {config['name']}
+📋 作戰描述：{config['description']}
+
+⚠️ 戰局將進入新階段，平民傷亡風險大幅上升。
 """
 
     def _get_referee_prompt(self, actions: Dict[str, str]) -> str:
@@ -852,6 +914,21 @@ class WargameEngine:
 """
         else:
             self.state.phase = "war"
+
+            # Landing zone info - different text for undecided vs decided
+            if self.landing_zone == "undecided":
+                landing_section = """🚢 【登陸作戰】
+   ⏳ 尚未發動 - 中國將視戰局發展決定是否及何處登陸
+
+   可選登陸地點：
+   • 🎯 北部登陸 - 從桃園、新北海岸登陸，直取台北
+   • ✂️ 中部登陸 - 從台中港登陸，切斷南北補給線
+   • ⚓ 南部登陸 - 從高雄港登陸，奪取海軍基地
+   • 🔱 多點登陸 - 北中南同時登陸，分散守軍"""
+            else:
+                landing_section = f"""🚢 【登陸策略】
+   {landing_info}"""
+
             setup_text = f"""
 ╔══════════════════════════════════════════════════════════════════════════╗
 ║      ⚔️ 台海戰爭兵棋推演 - 軸心國 vs 同盟國 全球對抗版 ⚔️            ║
@@ -861,8 +938,7 @@ class WargameEngine:
 中國決定對台灣發動武力統一行動，俄羅斯、北韓等軸心國盟友配合行動。
 美國及其盟國需決定介入程度，同時應對多線威脅。
 
-🚢 【登陸策略】
-   {landing_info}
+{landing_section}
 
 🔴 【軸心國陣營】
    🇨🇳 中國人民解放軍（主力進攻）
@@ -1123,6 +1199,15 @@ class WargameEngine:
             actions["china"] = response
             results["china"] = response
             self.history.append({"role": "china", "summary": response[:100]})
+
+            # Check for landing decision
+            landing_decision = self._check_landing_decision(response)
+            if landing_decision:
+                self.landing_zone = landing_decision
+                self.landing_launched = True
+                results["landing_announced"] = True
+                results["landing_zone"] = landing_decision
+                results["landing_announcement"] = self._announce_landing(landing_decision)
 
         # Phase 2: Taiwan responds
         if "taiwan" in self.models:
@@ -1543,6 +1628,10 @@ class WargameEngine:
                     results[role],
                     "",
                 ])
+
+                # Show landing announcement after China's action if applicable
+                if role == "china" and results.get("landing_announced"):
+                    output_parts.append(results.get("landing_announcement", ""))
 
         if "referee" in results:
             output_parts.extend([

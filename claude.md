@@ -109,39 +109,49 @@ roundtable/
 
 ## Recent Changes (2026-01-26)
 
-### Landing Zone Strategy - Optional Checkbox
+### Dynamic Landing Zone Decision System
 
-**Change**: Converted landing zone from required dropdown to optional checkbox.
+**Change**: Landing operations are now dynamically decided based on battle development.
+
+**Features**:
+1. **Optional Pre-determined Landing**: Checkbox in UI to pre-select landing zone
+2. **Dynamic Decision**: When undecided, China AI decides when/where to land during simulation
+3. **Landing Announcement**: China can declare landing operations mid-game
+4. **State Tracking**: `landing_launched` flag tracks whether landing has occurred
 
 **UI Behavior**:
 - ☐ **Unchecked (Default)**: 登陸作戰尚未發動
-  - Balanced missile distribution
-  - No supply line cuts (all 1.0x)
-  - Lower territory loss rate (0.5x)
-  - Landing zone determined by battle development
+  - China AI receives prompt asking about landing decision each turn
+  - Can announce landing at any time during war phase
+  - Balanced effects until landing is launched
 
 - ☑ **Checked**: 預設登陸地點
   - User selects specific landing zone
-  - Immediate concentrated effects
+  - Landing effects apply immediately
 
 **Code Changes**:
-```python
-# app.py - New checkbox
-enable_landing_zone = st.checkbox(
-    "Pre-determined Landing Zone (預設登陸地點)",
-    value=False,
-    help="Enable to pre-select a landing zone. If disabled, landing zone will be determined dynamically based on battle development.",
-)
 
-# wargame_engine.py - New "undecided" configuration
-"undecided": {
-    "name": "登陸作戰尚未發動",
-    "description": "解放軍尚未發動登陸作戰，登陸地點視戰局發展決定",
-    "emoji": "⏳",
-    "missile_distribution": {"north": 0.30, "central": 0.25, "south": 0.30, "east": 0.15},
-    "supply_cut": {"north": 1.0, "central": 1.0, "south": 1.0, "east": 1.0},
-    "territory_loss_rate": 0.5,
-}
+```python
+# wargame_engine.py - Landing decision check
+def _check_landing_decision(self, china_response: str) -> Optional[str]:
+    """Check if China has decided to launch a landing operation."""
+    landing_keywords = ["發動登陸", "登陸作戰", "兩棲登陸", "搶灘", "登陸行動"]
+    # Parse response for landing zone selection
+    # Returns: "north", "central", "south", "multi", or None
+
+# China AI prompt includes landing decision context when undecided:
+🚢 【登陸作戰決策】
+目前尚未發動登陸作戰。你可以選擇：
+- 繼續以導彈、空襲、封鎖等方式消耗台灣
+- 宣布發動登陸作戰，並選擇登陸地點
+```
+
+**Landing Announcement Output**:
+```
+🚢🚢🚢 【登陸作戰發動】 🚢🚢🚢
+解放軍宣布發動登陸作戰！
+📍 登陸策略：{emoji} {name}
+📋 作戰描述：{description}
 ```
 
 ---

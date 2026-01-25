@@ -64,19 +64,24 @@ streamlit run app.py
 
 ### Landing Zone Strategy
 
-The landing zone strategy is **optional** in the web UI (checkbox to enable).
+The landing zone strategy is **dynamic** - it can be determined by battle development during the simulation.
 
 | Parameter | Strategy | Effect |
 |-----------|----------|--------|
-| (None/Undecided) | ⏳ Landing not yet launched | Balanced missile distribution, no supply cut, lower territory loss |
+| (None/Undecided) | ⏳ Landing not yet launched | China AI decides when/where to land based on battle conditions |
 | `--landing-zone north` | 🎯 Northern Landing | 55% missiles target north, faster territory loss |
 | `--landing-zone central` | ✂️ Central Landing | Cuts north-south supply lines, severe blockade |
 | `--landing-zone south` | ⚓ Southern Landing | 55% missiles target south, Kaohsiung port targeted |
 | `--landing-zone multi` | 🔱 Multi-point | Dispersed attack, maximum territorial pressure |
 
 **Web UI Behavior**:
-- ☐ **Unchecked (Default)**: Landing operation has not been launched yet. The landing zone will be determined based on battle development. Lower initial impact.
+- ☐ **Unchecked (Default)**: Landing operation not pre-determined. China AI will decide when and where to launch landing operations based on battle development.
 - ☑ **Checked**: Pre-select a specific landing zone strategy for immediate execution.
+
+**Dynamic Landing Decision**:
+When landing zone is undecided, China AI can announce a landing operation during the war phase by declaring:
+- 「發動登陸作戰」+ landing zone (北部/中部/南部/多點)
+- The landing zone will then be updated and affect subsequent turns
 
 ### Landing Zone Impact Comparison (8-round simulation)
 
