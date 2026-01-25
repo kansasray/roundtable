@@ -111,6 +111,14 @@ def parse_args() -> argparse.Namespace:
         help="灰色地帶階段最多回合數 (預設: 5)",
     )
 
+    parser.add_argument(
+        "--landing-zone", "-l",
+        type=str,
+        default="multi",
+        choices=["north", "central", "south", "multi"],
+        help="登陸地點策略：north=北部, central=中部, south=南部, multi=多點 (預設: multi)",
+    )
+
     return parser.parse_args()
 
 
@@ -260,6 +268,7 @@ async def run_wargame(
     verbose: bool,
     gray_zone: bool = False,
     gray_zone_rounds: int = 5,
+    landing_zone: str = "multi",
 ) -> None:
     """Run the wargame simulation.
 
@@ -270,8 +279,9 @@ async def run_wargame(
         verbose: Whether to show verbose output
         gray_zone: Whether to start with gray zone phase
         gray_zone_rounds: Maximum rounds for gray zone phase
+        landing_zone: Landing zone strategy (north, central, south, multi)
     """
-    engine = WargameEngine(models=models, scenario=scenario)
+    engine = WargameEngine(models=models, scenario=scenario, landing_zone=landing_zone)
 
     # Setup phase
     setup_text = await engine.run_setup_phase(start_with_gray_zone=gray_zone)
@@ -384,7 +394,14 @@ def main() -> int:
         print_error("模型初始化失敗，請確認 .env 中的 API keys")
         return 1
 
-    print_info(f"推演設定：{rounds} 回合")
+    # Landing zone info
+    landing_names = {
+        "north": "北部登陸（直取台北）",
+        "central": "中部登陸（切斷南北）",
+        "south": "南部登陸（奪取高雄港）",
+        "multi": "多點同時登陸",
+    }
+    print_info(f"推演設定：{rounds} 回合，登陸策略：{landing_names.get(args.landing_zone, args.landing_zone)}")
 
     # Run the wargame
     try:
@@ -395,6 +412,7 @@ def main() -> int:
             verbose=args.verbose,
             gray_zone=args.gray_zone,
             gray_zone_rounds=args.gray_zone_rounds,
+            landing_zone=args.landing_zone,
         ))
     except KeyboardInterrupt:
         print("\n\n⚠️ 推演已中止")

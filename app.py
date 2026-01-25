@@ -315,9 +315,10 @@ async def run_wargame_async(
     gray_zone: bool,
     gray_zone_rounds: int,
     output_placeholder,
+    landing_zone: str = "multi",
 ) -> None:
     """Run the wargame simulation asynchronously."""
-    engine = WargameEngine(models=models, scenario="taiwan_strait")
+    engine = WargameEngine(models=models, scenario="taiwan_strait", landing_zone=landing_zone)
 
     # Setup phase
     with output_placeholder.container():
@@ -425,6 +426,22 @@ def wargame_ui():
     # Simulation settings
     st.subheader("Simulation Settings")
 
+    # Landing zone selection
+    landing_zone_options = {
+        "multi": "🔱 多點同時登陸 - 北中南同時登陸，分散守軍",
+        "north": "🎯 北部登陸 - 從桃園、新北海岸登陸，直取台北",
+        "central": "✂️ 中部登陸 - 從台中港登陸，切斷南北補給線",
+        "south": "⚓ 南部登陸 - 從高雄港登陸，奪取海軍基地",
+    }
+
+    landing_zone = st.selectbox(
+        "Landing Zone Strategy (登陸策略)",
+        options=list(landing_zone_options.keys()),
+        format_func=lambda x: landing_zone_options[x],
+        index=0,
+        help="Choose where the PLA will land. Central landing cuts north-south supply lines.",
+    )
+
     col1, col2, col3 = st.columns(3)
 
     with col1:
@@ -485,6 +502,7 @@ def wargame_ui():
                 gray_zone=gray_zone,
                 gray_zone_rounds=gray_zone_rounds,
                 output_placeholder=output_placeholder,
+                landing_zone=landing_zone,
             ))
 
             st.markdown("---")

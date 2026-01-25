@@ -620,19 +620,98 @@ class WargameEngine:
         },
     }
 
+    # Landing zone configurations
+    LANDING_ZONES = {
+        "north": {
+            "name": "北部登陸",
+            "description": "從桃園、新北海岸登陸，直取台北",
+            "emoji": "🎯",
+            "missile_distribution": {
+                "north": 0.55,   # 主攻北部
+                "central": 0.15,
+                "south": 0.25,
+                "east": 0.05,
+            },
+            "supply_cut": {
+                "north": 1.5,    # 北部補給被切斷
+                "central": 1.0,
+                "south": 0.8,    # 南部相對安全
+                "east": 1.2,
+            },
+            "territory_loss_rate": 1.2,  # 首都陷落影響大
+        },
+        "central": {
+            "name": "中部登陸",
+            "description": "從台中港登陸，切斷南北補給線",
+            "emoji": "✂️",
+            "missile_distribution": {
+                "north": 0.30,
+                "central": 0.40,  # 主攻中部
+                "south": 0.25,
+                "east": 0.05,
+            },
+            "supply_cut": {
+                "north": 1.4,    # 南北都被影響
+                "central": 1.8,  # 中部最嚴重
+                "south": 1.4,
+                "east": 1.0,
+            },
+            "territory_loss_rate": 1.0,
+        },
+        "south": {
+            "name": "南部登陸",
+            "description": "從高雄港登陸，奪取海軍基地",
+            "emoji": "⚓",
+            "missile_distribution": {
+                "north": 0.25,
+                "central": 0.15,
+                "south": 0.55,   # 主攻南部
+                "east": 0.05,
+            },
+            "supply_cut": {
+                "north": 0.8,    # 北部相對安全
+                "central": 1.0,
+                "south": 1.6,    # 南部補給被切斷
+                "east": 1.3,
+            },
+            "territory_loss_rate": 0.9,
+        },
+        "multi": {
+            "name": "多點同時登陸",
+            "description": "北中南同時登陸，分散守軍",
+            "emoji": "🔱",
+            "missile_distribution": {
+                "north": 0.35,
+                "central": 0.25,
+                "south": 0.35,
+                "east": 0.05,
+            },
+            "supply_cut": {
+                "north": 1.3,
+                "central": 1.3,
+                "south": 1.3,
+                "east": 1.2,
+            },
+            "territory_loss_rate": 1.3,  # 多點登陸壓力最大
+        },
+    }
+
     def __init__(
         self,
         models: Dict[str, BaseModel],  # role -> model mapping
         scenario: str = "taiwan_strait",
+        landing_zone: str = "multi",  # north, central, south, multi
     ):
         """Initialize the wargame engine.
 
         Args:
             models: Dictionary mapping roles to AI models
             scenario: The scenario to simulate
+            landing_zone: Landing zone strategy (north, central, south, multi)
         """
         self.models = models
         self.scenario = scenario
+        self.landing_zone = landing_zone if landing_zone in self.LANDING_ZONES else "multi"
         self.state = GameState()
         self.history: List[Dict] = []
 
@@ -706,6 +785,10 @@ class WargameEngine:
             f"   {axis.emoji} {axis.name}（{axis.role}）" for axis in self.state.axis_nations
         ])
 
+        # Landing zone info
+        landing_config = self.LANDING_ZONES[self.landing_zone]
+        landing_info = f"{landing_config['emoji']} {landing_config['name']}：{landing_config['description']}"
+
         if start_with_gray_zone:
             self.state.phase = "gray_zone"
             setup_text = f"""
@@ -753,6 +836,9 @@ class WargameEngine:
 📋 情境設定：
 中國決定對台灣發動武力統一行動，俄羅斯、北韓等軸心國盟友配合行動。
 美國及其盟國需決定介入程度，同時應對多線威脅。
+
+🚢 【登陸策略】
+   {landing_info}
 
 🔴 【軸心國陣營】
    🇨🇳 中國人民解放軍（主力進攻）
@@ -1080,21 +1166,23 @@ class WargameEngine:
 
         taiwan_control = self.state.taiwan.territory_control
 
-        # === 區域特性係數 ===
-        # 導彈攻擊分布：北部最多，南部次之
-        missile_distribution = {
-            "north": 0.45,   # 45% 導彈打北部（台北）
-            "central": 0.20,  # 20% 打中部
-            "south": 0.30,   # 30% 打南部（高雄港、海軍基地）
-            "east": 0.05,    # 5% 打東部
-        }
+        # === 區域特性係數（根據登陸地點調整）===
+        landing_config = self.LANDING_ZONES[self.landing_zone]
 
-        # 封鎖對各區影響（南部港口影響大）
+        # 導彈攻擊分布：根據登陸地點
+        missile_distribution = landing_config["missile_distribution"]
+
+        # 封鎖對各區影響（根據登陸地點的補給切斷效果）
+        base_blockade = {
+            "north": 0.9,
+            "central": 1.0,
+            "south": 1.2,
+            "east": 1.3,
+        }
+        # 疊加登陸地點的補給切斷效果
         blockade_impact = {
-            "north": 0.9,    # 北部可透過機場一定程度補給
-            "central": 1.0,  # 中部標準影響
-            "south": 1.2,    # 南部港口依賴高，影響大
-            "east": 1.3,     # 東部地理隔離，補給困難
+            k: base_blockade[k] * landing_config["supply_cut"][k]
+            for k in base_blockade
         }
 
         # 基礎設施脆弱度（中部工業區停電影響大）
@@ -1307,19 +1395,25 @@ class WargameEngine:
                 if ally.emoji == "🇯🇵" and self.state.turn >= 3:
                     ally.casualties += 50
 
-        # Territory changes - more complex with axis support
+        # Territory changes - more complex with axis support and landing zone
         axis_support_factor = sum(1 for a in self.state.axis_nations if a.engagement_level != "支援")
         allied_support_factor = sum(1 for a in self.state.allied_nations if a.engagement_level != "待命")
+
+        # Apply landing zone territory loss rate
+        landing_config = self.LANDING_ZONES[self.landing_zone]
+        territory_loss_rate = landing_config["territory_loss_rate"]
 
         territory_delta = (axis_support_factor * 0.5) - (allied_support_factor * 0.4)
 
         if self.state.turn <= 3:
+            base_loss = 3 * territory_loss_rate
             self.state.taiwan.territory_control = max(
-                85, self.state.taiwan.territory_control - 3 - territory_delta
+                85, self.state.taiwan.territory_control - base_loss - territory_delta
             )
         elif self.state.turn <= 6:
+            base_loss = 2 * territory_loss_rate
             self.state.taiwan.territory_control = max(
-                70, self.state.taiwan.territory_control - 2 - territory_delta
+                70, self.state.taiwan.territory_control - base_loss - territory_delta
             )
         else:
             # Late game - depends on balance of forces
@@ -1328,8 +1422,9 @@ class WargameEngine:
                     100, self.state.taiwan.territory_control + 0.5
                 )
             else:
+                base_loss = 1 * territory_loss_rate
                 self.state.taiwan.territory_control = max(
-                    55, self.state.taiwan.territory_control - 1
+                    55, self.state.taiwan.territory_control - base_loss
                 )
 
         # Update civilian casualties
