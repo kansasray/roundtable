@@ -26,6 +26,201 @@ DEFAULT_ROLE_ASSIGNMENTS = {
     "referee": "chatgpt",
 }
 
+# =============================================================================
+# Translations
+# =============================================================================
+
+TRANSLATIONS = {
+    "zh-TW": {
+        # Common
+        "app_title": "AI 圓桌會議",
+        "login": "登入",
+        "logout": "登出",
+        "password_prompt": "請輸入密碼",
+        "incorrect_password": "密碼錯誤",
+        "password_not_configured": "密碼未設定，請在 secrets 中設定 APP_PASSWORD。",
+        "select_mode": "選擇模式",
+        "available_models": "可用模型",
+        "api_key_note": "**注意**：請在 Streamlit secrets 或 `.env` 檔案中設定 API 金鑰。",
+        "configured": "已設定",
+        "not_configured": "未設定",
+        "error_occurred": "發生錯誤",
+        "failed_to_initialize": "初始化失敗",
+        "token_usage": "Token 使用統計",
+        "total": "總計",
+        "input": "輸入",
+        "output": "輸出",
+        "tokens": "tokens",
+
+        # Language
+        "language": "語言",
+        "lang_zh": "繁體中文",
+        "lang_en": "English",
+
+        # Modes
+        "mode_roundtable": "圓桌討論",
+        "mode_wargame": "兵棋推演",
+
+        # Roundtable
+        "roundtable_header": "AI 圓桌討論",
+        "roundtable_desc": "讓多個 AI 模型討論問題並達成共識。",
+        "enter_question": "輸入要討論的問題",
+        "question_placeholder": "最好的程式語言是什麼？",
+        "select_models": "選擇參與的 AI 模型",
+        "discussion_rounds": "討論回合數",
+        "start_discussion": "開始討論",
+        "question_label": "問題",
+        "first_round": "第一輪 - 初始回應",
+        "discussion_round": "討論第 {n} 輪",
+        "generating_consensus": "產生共識中",
+        "consensus_by": "共識（由 {model} 生成）",
+        "ai_formulating": "AI 模型正在形成初始回應...",
+        "discussion_in_progress": "討論第 {n} 輪進行中...",
+        "synthesizing_consensus": "正在綜合共識結論...",
+        "need_2_models": "討論至少需要 2 個 AI 模型，請設定 API 金鑰。",
+        "select_2_models": "請選擇至少 2 個 AI 模型。",
+        "enter_question_error": "請輸入要討論的問題。",
+        "init_failed": "初始化模型數量不足。",
+
+        # Wargame
+        "wargame_header": "台海兵棋推演",
+        "wargame_desc": "軸心國與同盟國之間的回合制軍事模擬。",
+        "need_4_models": "兵棋推演需要 4 個 AI 模型，目前只有 {n} 個可用。",
+        "configure_api_keys": "請設定以下模型的 API 金鑰：",
+        "role_assignment": "角色分配",
+        "china_attacker": "中國（進攻方）",
+        "taiwan_defender": "台灣（防守方）",
+        "usa_intervener": "美國/盟軍（干預方）",
+        "referee_assessor": "裁判（評估方）",
+        "simulation_settings": "模擬設定",
+        "predetermined_landing": "預設登陸地點",
+        "predetermined_landing_help": "啟用以預先選擇登陸地點。若停用，登陸地點將視戰局發展動態決定。",
+        "landing_strategy": "登陸策略",
+        "landing_help": "選擇解放軍登陸地點。中部登陸可切斷南北補給線。",
+        "landing_undecided": "⏳ 登陸地點將視戰局發展動態決定",
+        "war_rounds": "戰爭階段回合數",
+        "gray_zone_checkbox": "從灰色地帶階段開始",
+        "gray_zone_help": "從灰色地帶行動開始，再升級至戰爭",
+        "gray_zone_rounds": "灰色地帶回合數",
+        "start_simulation": "開始模擬",
+        "missing_api_keys": "缺少 API 金鑰",
+        "gray_zone_turn": "灰色地帶第 {n} 回合",
+        "gray_zone_in_progress": "灰色地帶第 {n} 回合進行中...",
+        "war_turn": "戰爭第 {n} 回合",
+        "war_turn_in_progress": "戰爭第 {n} 回合進行中...",
+        "turn_details": "第 {n} 回合詳情",
+        "max_rounds_reached": "達到最大回合數 - 戰爭持續中",
+        "gray_zone_escalation": "灰色地帶升級 - 中國決定發動軍事行動",
+
+        # Landing zones
+        "landing_multi": "🔱 多點同時登陸 - 北中南同時登陸，分散守軍",
+        "landing_north": "🎯 北部登陸 - 從桃園、新北海岸登陸，直取台北",
+        "landing_central": "✂️ 中部登陸 - 從台中港登陸，切斷南北補給線",
+        "landing_south": "⚓ 南部登陸 - 從高雄港登陸，奪取海軍基地",
+    },
+    "en": {
+        # Common
+        "app_title": "AI Roundtable",
+        "login": "Login",
+        "logout": "Logout",
+        "password_prompt": "Please enter the password",
+        "incorrect_password": "Incorrect password",
+        "password_not_configured": "Password not configured. Please set APP_PASSWORD in secrets.",
+        "select_mode": "Select Mode",
+        "available_models": "Available Models",
+        "api_key_note": "**Note**: Configure API keys in Streamlit secrets or `.env` file.",
+        "configured": "Configured",
+        "not_configured": "Not configured",
+        "error_occurred": "An error occurred",
+        "failed_to_initialize": "Failed to initialize",
+        "token_usage": "Token Usage Statistics",
+        "total": "Total",
+        "input": "Input",
+        "output": "Output",
+        "tokens": "tokens",
+
+        # Language
+        "language": "Language",
+        "lang_zh": "繁體中文",
+        "lang_en": "English",
+
+        # Modes
+        "mode_roundtable": "Roundtable Discussion",
+        "mode_wargame": "Wargame Simulation",
+
+        # Roundtable
+        "roundtable_header": "AI Roundtable Discussion",
+        "roundtable_desc": "Let multiple AI models discuss a question and reach a consensus.",
+        "enter_question": "Enter the question to discuss",
+        "question_placeholder": "What is the best programming language?",
+        "select_models": "Select participating AI models",
+        "discussion_rounds": "Number of discussion rounds",
+        "start_discussion": "Start Discussion",
+        "question_label": "Question",
+        "first_round": "First Round - Initial Responses",
+        "discussion_round": "Discussion Round {n}",
+        "generating_consensus": "Generating Consensus",
+        "consensus_by": "Consensus (by {model})",
+        "ai_formulating": "AI models are formulating their initial responses...",
+        "discussion_in_progress": "Discussion round {n} in progress...",
+        "synthesizing_consensus": "Synthesizing a consensus conclusion...",
+        "need_2_models": "At least 2 AI models are required for a discussion. Please configure API keys.",
+        "select_2_models": "Please select at least 2 AI models.",
+        "enter_question_error": "Please enter a question to discuss.",
+        "init_failed": "Failed to initialize enough models.",
+
+        # Wargame
+        "wargame_header": "Taiwan Strait Wargame Simulation",
+        "wargame_desc": "A turn-based military simulation between Axis Powers and Allied Forces.",
+        "need_4_models": "Wargame requires 4 AI models. Only {n} available.",
+        "configure_api_keys": "Configure API keys for the following models:",
+        "role_assignment": "Role Assignment",
+        "china_attacker": "China (Attacker)",
+        "taiwan_defender": "Taiwan (Defender)",
+        "usa_intervener": "USA / Allied Forces (Intervener)",
+        "referee_assessor": "Referee (Assessor)",
+        "simulation_settings": "Simulation Settings",
+        "predetermined_landing": "Pre-determined Landing Zone",
+        "predetermined_landing_help": "Enable to pre-select a landing zone. If disabled, landing zone will be determined dynamically based on battle development.",
+        "landing_strategy": "Landing Zone Strategy",
+        "landing_help": "Choose where the PLA will land. Central landing cuts north-south supply lines.",
+        "landing_undecided": "⏳ Landing zone determined by battle development",
+        "war_rounds": "War phase rounds",
+        "gray_zone_checkbox": "Start with gray zone phase",
+        "gray_zone_help": "Begin with gray zone operations before escalating to war",
+        "gray_zone_rounds": "Gray zone rounds",
+        "start_simulation": "Start Simulation",
+        "missing_api_keys": "Missing API keys for",
+        "gray_zone_turn": "Gray Zone Turn {n}",
+        "gray_zone_in_progress": "Gray zone turn {n} in progress...",
+        "war_turn": "War Turn {n}",
+        "war_turn_in_progress": "War turn {n} in progress...",
+        "turn_details": "Turn {n} Details",
+        "max_rounds_reached": "Maximum rounds reached - War continues",
+        "gray_zone_escalation": "Gray zone escalation - China decides to launch military action",
+
+        # Landing zones
+        "landing_multi": "🔱 Multi-point Landing - Simultaneous landing in north, central, south",
+        "landing_north": "🎯 Northern Landing - Land from Taoyuan/New Taipei, assault Taipei",
+        "landing_central": "✂️ Central Landing - Land from Taichung Port, cut north-south supply lines",
+        "landing_south": "⚓ Southern Landing - Land from Kaohsiung Port, capture naval base",
+    },
+}
+
+
+def get_text(key: str, **kwargs) -> str:
+    """Get translated text for the current language."""
+    lang = st.session_state.get("language", "zh-TW")
+    text = TRANSLATIONS.get(lang, TRANSLATIONS["zh-TW"]).get(key, key)
+    if kwargs:
+        text = text.format(**kwargs)
+    return text
+
+
+def t(key: str, **kwargs) -> str:
+    """Shorthand for get_text."""
+    return get_text(key, **kwargs)
+
 
 def run_async(coro):
     """Run an async coroutine in a synchronous context."""
@@ -42,24 +237,43 @@ def check_password() -> bool:
     if "authenticated" not in st.session_state:
         st.session_state.authenticated = False
 
+    # Initialize language in session state (before authentication)
+    if "language" not in st.session_state:
+        st.session_state.language = "zh-TW"
+
     if st.session_state.authenticated:
         return True
 
-    st.title("AI Roundtable")
+    st.title(t("app_title"))
     st.markdown("---")
 
-    password = st.text_input("Please enter the password", type="password", key="password_input")
+    # Language selector on login page
+    col1, col2 = st.columns([3, 1])
+    with col2:
+        lang_options = {"zh-TW": "繁體中文", "en": "English"}
+        selected_lang = st.selectbox(
+            t("language"),
+            options=list(lang_options.keys()),
+            format_func=lambda x: lang_options[x],
+            index=0 if st.session_state.language == "zh-TW" else 1,
+            key="login_lang_select",
+        )
+        if selected_lang != st.session_state.language:
+            st.session_state.language = selected_lang
+            st.rerun()
 
-    if st.button("Login", type="primary"):
+    password = st.text_input(t("password_prompt"), type="password", key="password_input")
+
+    if st.button(t("login"), type="primary"):
         try:
             correct_password = st.secrets.get("APP_PASSWORD", "")
             if password and password == correct_password:
                 st.session_state.authenticated = True
                 st.rerun()
             else:
-                st.error("Incorrect password")
+                st.error(t("incorrect_password"))
         except Exception:
-            st.error("Password not configured. Please set APP_PASSWORD in secrets.")
+            st.error(t("password_not_configured"))
 
     return False
 
@@ -122,7 +336,7 @@ def initialize_models_for_wargame(role_assignments: Dict[str, str]) -> Optional[
 
 def display_token_usage(models) -> None:
     """Display token usage statistics."""
-    st.markdown("### Token Usage Statistics")
+    st.markdown(f"### {t('token_usage')}")
 
     total_input = 0
     total_output = 0
@@ -150,11 +364,11 @@ def display_token_usage(models) -> None:
             st.metric(
                 label=model.format_header(),
                 value=f"{input_tokens + output_tokens:,}",
-                delta=f"In: {input_tokens:,} / Out: {output_tokens:,}"
+                delta=f"{t('input')}: {input_tokens:,} / {t('output')}: {output_tokens:,}"
             )
         col_idx += 1
 
-    st.info(f"**Total**: Input {total_input:,} / Output {total_output:,} (Total {total_input + total_output:,} tokens)")
+    st.info(f"**{t('total')}**: {t('input')} {total_input:,} / {t('output')} {total_output:,} ({t('total')} {total_input + total_output:,} {t('tokens')})")
 
 
 # =============================================================================
@@ -180,8 +394,8 @@ async def run_discussion_async(
 
     # First round
     with response_placeholder.container():
-        st.markdown("### First Round - Initial Responses")
-        with st.spinner("AI models are formulating their initial responses..."):
+        st.markdown(f"### {t('first_round')}")
+        with st.spinner(t("ai_formulating")):
             first_round = await engine.run_first_round(question)
 
         for model in models:
@@ -194,8 +408,8 @@ async def run_discussion_async(
     # Discussion rounds
     for i in range(1, rounds + 1):
         with response_placeholder.container():
-            st.markdown(f"### Discussion Round {i}")
-            with st.spinner(f"Discussion round {i} in progress..."):
+            st.markdown(f"### {t('discussion_round', n=i)}")
+            with st.spinner(t("discussion_in_progress", n=i)):
                 round_responses = await engine.run_discussion_round(question, i)
 
             for model in models:
@@ -207,15 +421,15 @@ async def run_discussion_async(
 
     # Generate consensus
     with response_placeholder.container():
-        st.markdown("### Generating Consensus")
-        with st.spinner("Synthesizing a consensus conclusion..."):
+        st.markdown(f"### {t('generating_consensus')}")
+        with st.spinner(t("synthesizing_consensus")):
             consensus_generator = ConsensusGenerator(models)
             model_used, consensus = await consensus_generator.generate(
                 question,
                 engine.get_all_responses(),
             )
 
-        st.success(f"Consensus generated by {model_used.format_header()}")
+        st.success(t("consensus_by", model=model_used.format_header()))
         st.markdown("---")
         st.markdown(consensus)
         output_text += f"\n\n## Consensus (by {model_used.format_header()})\n{consensus}"
@@ -225,18 +439,18 @@ async def run_discussion_async(
 
 def roundtable_ui():
     """Display the roundtable discussion UI."""
-    st.header("AI Roundtable Discussion")
-    st.markdown("Let multiple AI models discuss a question and reach a consensus.")
+    st.header(t("roundtable_header"))
+    st.markdown(t("roundtable_desc"))
 
     # Get available models
     available_models = get_available_models()
 
     if len(available_models) < 2:
-        st.error("At least 2 AI models are required for a discussion. Please configure API keys.")
-        st.markdown("**Available models:**")
+        st.error(t("need_2_models"))
+        st.markdown(f"**{t('available_models')}:**")
         for key in Config.DEFAULT_MODELS:
             has_key = Config.get_api_key(key)
-            status = "Configured" if has_key else "Not configured"
+            status = t("configured") if has_key else t("not_configured")
             emoji = Config.MODELS[key].get("emoji", "")
             name = Config.MODELS[key].get("name", key)
             env_var = Config.MODELS[key].get("api_key_env", "")
@@ -246,8 +460,8 @@ def roundtable_ui():
     # Input section
     with st.form("discussion_form"):
         question = st.text_area(
-            "Enter the question to discuss",
-            placeholder="What is the best programming language?",
+            t("enter_question"),
+            placeholder=t("question_placeholder"),
             height=100,
         )
 
@@ -255,7 +469,7 @@ def roundtable_ui():
 
         with col1:
             selected_models = st.multiselect(
-                "Select participating AI models",
+                t("select_models"),
                 options=list(available_models.keys()),
                 default=list(available_models.keys()),
                 format_func=get_model_display_name,
@@ -263,32 +477,32 @@ def roundtable_ui():
 
         with col2:
             rounds = st.slider(
-                "Number of discussion rounds",
+                t("discussion_rounds"),
                 min_value=1,
                 max_value=Config.MAX_ROUNDS,
                 value=Config.DEFAULT_ROUNDS,
             )
 
-        submitted = st.form_submit_button("Start Discussion", type="primary")
+        submitted = st.form_submit_button(t("start_discussion"), type="primary")
 
     # Run discussion
     if submitted:
         if not question.strip():
-            st.error("Please enter a question to discuss.")
+            st.error(t("enter_question_error"))
             return
 
         if len(selected_models) < 2:
-            st.error("Please select at least 2 AI models.")
+            st.error(t("select_2_models"))
             return
 
         st.markdown("---")
-        st.subheader(f"Question: {question}")
+        st.subheader(f"{t('question_label')}: {question}")
 
         # Initialize fresh models for this discussion
         models = initialize_models_for_discussion(selected_models)
 
         if len(models) < 2:
-            st.error("Failed to initialize enough models.")
+            st.error(t("init_failed"))
             return
 
         response_placeholder = st.empty()
@@ -300,7 +514,7 @@ def roundtable_ui():
             display_token_usage(models)
 
         except Exception as e:
-            st.error(f"An error occurred: {e}")
+            st.error(f"{t('error_occurred')}: {e}")
             import traceback
             st.code(traceback.format_exc())
 
@@ -329,8 +543,8 @@ async def run_wargame_async(
     if gray_zone:
         for i in range(gray_zone_rounds):
             with output_placeholder.container():
-                st.markdown(f"### Gray Zone Turn {i + 1}")
-                with st.spinner(f"Gray zone turn {i + 1} in progress..."):
+                st.markdown(f"### {t('gray_zone_turn', n=i + 1)}")
+                with st.spinner(t("gray_zone_in_progress", n=i + 1)):
                     results = await engine.run_gray_zone_turn()
 
                 formatted = engine.format_gray_zone_results(results)
@@ -340,7 +554,7 @@ async def run_wargame_async(
                     st.warning(engine.transition_to_war())
                     break
         else:
-            engine.state.war_trigger_event = "Gray zone escalation - China decides to launch military action"
+            engine.state.war_trigger_event = t("gray_zone_escalation")
             st.warning(engine.transition_to_war())
 
         engine.state.turn = 0
@@ -348,13 +562,13 @@ async def run_wargame_async(
     # War phase
     for i in range(rounds):
         with output_placeholder.container():
-            st.markdown(f"### War Turn {i + 1}")
-            with st.spinner(f"War turn {i + 1} in progress..."):
+            st.markdown(f"### {t('war_turn', n=i + 1)}")
+            with st.spinner(t("war_turn_in_progress", n=i + 1)):
                 results = await engine.run_turn()
 
             formatted = engine.format_turn_results(results)
 
-            with st.expander(f"Turn {i + 1} Details", expanded=True):
+            with st.expander(t("turn_details", n=i + 1), expanded=True):
                 st.markdown(formatted)
 
             is_over, reason = engine.is_game_over()
@@ -364,34 +578,34 @@ async def run_wargame_async(
 
     # Final summary
     with output_placeholder.container():
-        st.markdown(engine.get_final_summary("Maximum rounds reached - War continues"))
+        st.markdown(engine.get_final_summary(t("max_rounds_reached")))
 
 
 def wargame_ui():
     """Display the wargame simulation UI."""
-    st.header("Taiwan Strait Wargame Simulation")
-    st.markdown("A turn-based military simulation between Axis Powers and Allied Forces.")
+    st.header(t("wargame_header"))
+    st.markdown(t("wargame_desc"))
 
     # Get available models
     available_models = get_available_models()
     model_keys = list(available_models.keys())
 
     if len(model_keys) < 4:
-        st.warning(f"Wargame requires 4 AI models. Only {len(model_keys)} available.")
-        st.markdown("**Configure API keys for the following models:**")
+        st.warning(t("need_4_models", n=len(model_keys)))
+        st.markdown(f"**{t('configure_api_keys')}**")
         for key in Config.DEFAULT_MODELS:
             has_key = Config.get_api_key(key)
-            status = "Configured" if has_key else "Not configured"
+            status = t("configured") if has_key else t("not_configured")
             st.markdown(f"- {get_model_display_name(key)}: {status}")
 
     # Role assignment
-    st.subheader("Role Assignment")
+    st.subheader(t("role_assignment"))
 
     col1, col2 = st.columns(2)
 
     with col1:
         china_model = st.selectbox(
-            "China (Attacker)",
+            t("china_attacker"),
             options=model_keys,
             index=model_keys.index(DEFAULT_ROLE_ASSIGNMENTS["china"]) if DEFAULT_ROLE_ASSIGNMENTS["china"] in model_keys else 0,
             format_func=get_model_display_name,
@@ -399,7 +613,7 @@ def wargame_ui():
         )
 
         taiwan_model = st.selectbox(
-            "Taiwan (Defender)",
+            t("taiwan_defender"),
             options=model_keys,
             index=model_keys.index(DEFAULT_ROLE_ASSIGNMENTS["taiwan"]) if DEFAULT_ROLE_ASSIGNMENTS["taiwan"] in model_keys else min(1, len(model_keys)-1),
             format_func=get_model_display_name,
@@ -408,7 +622,7 @@ def wargame_ui():
 
     with col2:
         usa_model = st.selectbox(
-            "USA / Allied Forces (Intervener)",
+            t("usa_intervener"),
             options=model_keys,
             index=model_keys.index(DEFAULT_ROLE_ASSIGNMENTS["usa"]) if DEFAULT_ROLE_ASSIGNMENTS["usa"] in model_keys else min(2, len(model_keys)-1),
             format_func=get_model_display_name,
@@ -416,7 +630,7 @@ def wargame_ui():
         )
 
         referee_model = st.selectbox(
-            "Referee (Assessor)",
+            t("referee_assessor"),
             options=model_keys,
             index=model_keys.index(DEFAULT_ROLE_ASSIGNMENTS["referee"]) if DEFAULT_ROLE_ASSIGNMENTS["referee"] in model_keys else min(3, len(model_keys)-1),
             format_func=get_model_display_name,
@@ -424,39 +638,39 @@ def wargame_ui():
         )
 
     # Simulation settings
-    st.subheader("Simulation Settings")
+    st.subheader(t("simulation_settings"))
 
     # Landing zone selection with checkbox
     landing_zone_options = {
-        "multi": "🔱 多點同時登陸 - 北中南同時登陸，分散守軍",
-        "north": "🎯 北部登陸 - 從桃園、新北海岸登陸，直取台北",
-        "central": "✂️ 中部登陸 - 從台中港登陸，切斷南北補給線",
-        "south": "⚓ 南部登陸 - 從高雄港登陸，奪取海軍基地",
+        "multi": t("landing_multi"),
+        "north": t("landing_north"),
+        "central": t("landing_central"),
+        "south": t("landing_south"),
     }
 
     enable_landing_zone = st.checkbox(
-        "Pre-determined Landing Zone (預設登陸地點)",
+        t("predetermined_landing"),
         value=False,
-        help="Enable to pre-select a landing zone. If disabled, landing zone will be determined dynamically based on battle development.",
+        help=t("predetermined_landing_help"),
     )
 
     if enable_landing_zone:
         landing_zone = st.selectbox(
-            "Landing Zone Strategy (登陸策略)",
+            t("landing_strategy"),
             options=list(landing_zone_options.keys()),
             format_func=lambda x: landing_zone_options[x],
             index=0,
-            help="Choose where the PLA will land. Central landing cuts north-south supply lines.",
+            help=t("landing_help"),
         )
     else:
         landing_zone = None
-        st.caption("⏳ 登陸地點將視戰局發展動態決定 (Landing zone determined by battle development)")
+        st.caption(t("landing_undecided"))
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
         rounds = st.slider(
-            "War phase rounds",
+            t("war_rounds"),
             min_value=1,
             max_value=15,
             value=3,
@@ -464,14 +678,14 @@ def wargame_ui():
 
     with col2:
         gray_zone = st.checkbox(
-            "Start with gray zone phase",
+            t("gray_zone_checkbox"),
             value=False,
-            help="Begin with gray zone operations before escalating to war",
+            help=t("gray_zone_help"),
         )
 
     with col3:
         gray_zone_rounds = st.slider(
-            "Gray zone rounds",
+            t("gray_zone_rounds"),
             min_value=1,
             max_value=10,
             value=5,
@@ -479,7 +693,7 @@ def wargame_ui():
         )
 
     # Start simulation
-    if st.button("Start Simulation", type="primary"):
+    if st.button(t("start_simulation"), type="primary"):
         role_assignments = {
             "china": china_model,
             "taiwan": taiwan_model,
@@ -493,7 +707,7 @@ def wargame_ui():
         missing = [m for m, valid in validation.items() if not valid]
 
         if missing:
-            st.error(f"Missing API keys for: {', '.join(missing)}")
+            st.error(f"{t('missing_api_keys')}: {', '.join(missing)}")
             return
 
         st.markdown("---")
@@ -519,7 +733,7 @@ def wargame_ui():
             display_token_usage(models)
 
         except Exception as e:
-            st.error(f"An error occurred: {e}")
+            st.error(f"{t('error_occurred')}: {e}")
             import traceback
             st.code(traceback.format_exc())
 
@@ -537,40 +751,58 @@ def main():
         initial_sidebar_state="expanded",
     )
 
+    # Initialize language in session state
+    if "language" not in st.session_state:
+        st.session_state.language = "zh-TW"
+
     # Check password
     if not check_password():
         st.stop()
 
     # Sidebar navigation
-    st.sidebar.title("AI Roundtable")
+    st.sidebar.title(t("app_title"))
     st.sidebar.markdown("---")
 
+    # Language selector in sidebar
+    lang_options = {"zh-TW": t("lang_zh"), "en": t("lang_en")}
+    selected_lang = st.sidebar.selectbox(
+        t("language"),
+        options=list(lang_options.keys()),
+        format_func=lambda x: lang_options[x],
+        index=0 if st.session_state.language == "zh-TW" else 1,
+        key="sidebar_lang_select",
+    )
+    if selected_lang != st.session_state.language:
+        st.session_state.language = selected_lang
+        st.rerun()
+
+    st.sidebar.markdown("---")
+
+    mode_options = [t("mode_roundtable"), t("mode_wargame")]
     mode = st.sidebar.radio(
-        "Select Mode",
-        options=["Roundtable Discussion", "Wargame Simulation"],
+        t("select_mode"),
+        options=mode_options,
         index=0,
     )
 
     st.sidebar.markdown("---")
-    st.sidebar.markdown("### Available Models")
+    st.sidebar.markdown(f"### {t('available_models')}")
 
     for key in Config.DEFAULT_MODELS:
         has_key = bool(Config.get_api_key(key))
-        status = "" if has_key else ""
+        status = "✅" if has_key else "❌"
         st.sidebar.markdown(f"{status} {get_model_display_name(key)}")
 
     st.sidebar.markdown("---")
-    st.sidebar.markdown(
-        "**Note**: Configure API keys in Streamlit secrets or `.env` file."
-    )
+    st.sidebar.markdown(t("api_key_note"))
 
     # Logout button
-    if st.sidebar.button("Logout"):
+    if st.sidebar.button(t("logout")):
         st.session_state.authenticated = False
         st.rerun()
 
     # Main content
-    if mode == "Roundtable Discussion":
+    if mode == t("mode_roundtable"):
         roundtable_ui()
     else:
         wargame_ui()
