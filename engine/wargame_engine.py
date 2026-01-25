@@ -622,6 +622,24 @@ class WargameEngine:
 
     # Landing zone configurations
     LANDING_ZONES = {
+        "undecided": {
+            "name": "登陸作戰尚未發動",
+            "description": "解放軍尚未發動登陸作戰，登陸地點視戰局發展決定",
+            "emoji": "⏳",
+            "missile_distribution": {
+                "north": 0.30,   # 平均分布，尚未集中火力
+                "central": 0.25,
+                "south": 0.30,
+                "east": 0.15,    # 東部略高（花蓮空軍基地）
+            },
+            "supply_cut": {
+                "north": 1.0,    # 尚未切斷補給線
+                "central": 1.0,
+                "south": 1.0,
+                "east": 1.0,
+            },
+            "territory_loss_rate": 0.5,  # 尚未登陸，領土損失較低
+        },
         "north": {
             "name": "北部登陸",
             "description": "從桃園、新北海岸登陸，直取台北",
@@ -700,18 +718,24 @@ class WargameEngine:
         self,
         models: Dict[str, BaseModel],  # role -> model mapping
         scenario: str = "taiwan_strait",
-        landing_zone: str = "multi",  # north, central, south, multi
+        landing_zone: str = None,  # north, central, south, multi, or None (undecided)
     ):
         """Initialize the wargame engine.
 
         Args:
             models: Dictionary mapping roles to AI models
             scenario: The scenario to simulate
-            landing_zone: Landing zone strategy (north, central, south, multi)
+            landing_zone: Landing zone strategy (north, central, south, multi, or None for undecided)
         """
         self.models = models
         self.scenario = scenario
-        self.landing_zone = landing_zone if landing_zone in self.LANDING_ZONES else "multi"
+        # None means undecided - landing hasn't happened yet
+        if landing_zone is None:
+            self.landing_zone = "undecided"
+        elif landing_zone in self.LANDING_ZONES:
+            self.landing_zone = landing_zone
+        else:
+            self.landing_zone = "undecided"
         self.state = GameState()
         self.history: List[Dict] = []
 

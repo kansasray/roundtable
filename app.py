@@ -426,7 +426,7 @@ def wargame_ui():
     # Simulation settings
     st.subheader("Simulation Settings")
 
-    # Landing zone selection
+    # Landing zone selection with checkbox
     landing_zone_options = {
         "multi": "🔱 多點同時登陸 - 北中南同時登陸，分散守軍",
         "north": "🎯 北部登陸 - 從桃園、新北海岸登陸，直取台北",
@@ -434,13 +434,23 @@ def wargame_ui():
         "south": "⚓ 南部登陸 - 從高雄港登陸，奪取海軍基地",
     }
 
-    landing_zone = st.selectbox(
-        "Landing Zone Strategy (登陸策略)",
-        options=list(landing_zone_options.keys()),
-        format_func=lambda x: landing_zone_options[x],
-        index=0,
-        help="Choose where the PLA will land. Central landing cuts north-south supply lines.",
+    enable_landing_zone = st.checkbox(
+        "Pre-determined Landing Zone (預設登陸地點)",
+        value=False,
+        help="Enable to pre-select a landing zone. If disabled, landing zone will be determined dynamically based on battle development.",
     )
+
+    if enable_landing_zone:
+        landing_zone = st.selectbox(
+            "Landing Zone Strategy (登陸策略)",
+            options=list(landing_zone_options.keys()),
+            format_func=lambda x: landing_zone_options[x],
+            index=0,
+            help="Choose where the PLA will land. Central landing cuts north-south supply lines.",
+        )
+    else:
+        landing_zone = None
+        st.caption("⏳ 登陸地點將視戰局發展動態決定 (Landing zone determined by battle development)")
 
     col1, col2, col3 = st.columns(3)
 

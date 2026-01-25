@@ -64,12 +64,19 @@ streamlit run app.py
 
 ### Landing Zone Strategy
 
+The landing zone strategy is **optional** in the web UI (checkbox to enable).
+
 | Parameter | Strategy | Effect |
 |-----------|----------|--------|
-| `--landing-zone north` | Northern Landing | 55% missiles target north, faster territory loss |
-| `--landing-zone central` | Central Landing | Cuts north-south supply lines, severe blockade |
-| `--landing-zone south` | Southern Landing | 55% missiles target south, Kaohsiung port targeted |
-| `--landing-zone multi` | Multi-point (Default) | Dispersed attack, maximum territorial pressure |
+| (None/Undecided) | ⏳ Landing not yet launched | Balanced missile distribution, no supply cut, lower territory loss |
+| `--landing-zone north` | 🎯 Northern Landing | 55% missiles target north, faster territory loss |
+| `--landing-zone central` | ✂️ Central Landing | Cuts north-south supply lines, severe blockade |
+| `--landing-zone south` | ⚓ Southern Landing | 55% missiles target south, Kaohsiung port targeted |
+| `--landing-zone multi` | 🔱 Multi-point | Dispersed attack, maximum territorial pressure |
+
+**Web UI Behavior**:
+- ☐ **Unchecked (Default)**: Landing operation has not been launched yet. The landing zone will be determined based on battle development. Lower initial impact.
+- ☑ **Checked**: Pre-select a specific landing zone strategy for immediate execution.
 
 ### Landing Zone Impact Comparison (8-round simulation)
 
