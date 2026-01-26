@@ -1334,11 +1334,61 @@ class WargameEngine:
         intensity = self.state.war_intensity
         days_per_turn = 4  # 每回合約 4 天
 
-        # === 封鎖效果 ===
+        # === 封鎖效果（需先削弱美日海空力量）===
         civ.blockade_days += days_per_turn
-        blockade_base = min(90, 30 + (turn * 8))
-        allied_counter = sum(1 for a in self.state.allied_nations if a.engagement_level != "待命") * 5
-        civ.blockade_effectiveness = max(0, min(95, blockade_base - allied_counter))
+
+        # 美軍力量狀態
+        us_carrier = self.state.usa.forces.get("航母戰鬥群", 100)
+        us_submarine = self.state.usa.forces.get("潛艦", 100)
+        us_airforce = self.state.usa.forces.get("空軍", 100)
+
+        # 日本參戰狀態
+        japan = next((a for a in self.state.allied_nations if "日本" in a.name), None)
+        japan_engaged = japan and japan.engagement_level != "待命"
+        japan_full = japan and japan.engagement_level == "全面參戰"
+
+        # 基礎封鎖意圖（中國想要達成的封鎖程度）
+        blockade_intent = min(95, 20 + (turn * 5))
+
+        # === 封鎖上限計算（基於美日軍力）===
+        # 美國航母戰鬥群：主要反封鎖力量
+        if us_carrier >= 70:
+            carrier_cap = 25  # 航母群完整，封鎖極難
+        elif us_carrier >= 50:
+            carrier_cap = 40  # 航母群受損但仍有戰力
+        elif us_carrier >= 30:
+            carrier_cap = 60  # 航母群嚴重受損
+        else:
+            carrier_cap = 85  # 航母群基本癱瘓
+
+        # 美國潛艦：破壞封鎖艦隊
+        if us_submarine >= 60:
+            submarine_cap = 35  # 潛艦威脅大，封鎖艦隊損耗高
+        elif us_submarine >= 40:
+            submarine_cap = 55
+        else:
+            submarine_cap = 80
+
+        # 日本自衛隊：控制北方海域（沖繩-宮古海峽）
+        if japan_full:
+            japan_cap = 30  # 日本全面參戰，北方通道暢通
+        elif japan_engaged:
+            japan_cap = 50  # 日本有限介入
+        else:
+            japan_cap = 75  # 日本未參戰（中國較易封鎖北方）
+
+        # 綜合上限：取最嚴格的限制
+        blockade_cap = min(carrier_cap, submarine_cap, japan_cap)
+
+        # 其他同盟國額外降低封鎖效果
+        other_allies_engaged = sum(
+            1 for a in self.state.allied_nations
+            if a.engagement_level != "待命" and "日本" not in a.name
+        )
+        allied_reduction = other_allies_engaged * 5  # 澳洲、菲律賓等
+
+        # 最終封鎖效率
+        civ.blockade_effectiveness = max(0, min(blockade_intent, blockade_cap) - allied_reduction)
 
         taiwan_control = self.state.taiwan.territory_control
 

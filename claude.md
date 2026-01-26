@@ -93,6 +93,26 @@
 - Medical supplies (2.35M chronic patients)
 - Power status
 
+#### Blockade Mechanics (NEW - Realistic Prerequisites)
+封鎖台灣海峽需先削弱美日海空力量，否則封鎖效率受限：
+
+| Factor | Threshold | Blockade Cap |
+|--------|-----------|--------------|
+| US Carrier Groups ≥ 70% | Strong | Max 25% |
+| US Carrier Groups ≥ 50% | Damaged | Max 40% |
+| US Carrier Groups ≥ 30% | Crippled | Max 60% |
+| US Submarines ≥ 60% | Active | Max 35% |
+| US Submarines ≥ 40% | Reduced | Max 55% |
+| Japan Full Engagement | Northern routes open | Max 30% |
+| Japan Limited Engagement | Partial coverage | Max 50% |
+
+**Geographic Reality:**
+- North: Japan (Okinawa/Ryukyu) controls northern approaches
+- South: US 7th Fleet, Philippines bases control southern routes
+- East: Open Pacific, submarine threat limits blockade
+
+**Blockade Effectiveness = min(Intent, Carrier_Cap, Submarine_Cap, Japan_Cap) - Allied_Reduction**
+
 #### Special Operations Events
 | Event | Description |
 |-------|-------------|
@@ -172,6 +192,15 @@ roundtable/
 - Taiwan navy must be < 40%
 - Prompt now explains strategic risks of premature landing
 - System rejects landing attempts if prerequisites not met
+
+### 3. Blockade Prerequisites (NEW)
+
+**Realistic blockade mechanics - must weaken US/Japan first:**
+- US carrier groups control blockade ceiling (≥70% → max 25% blockade)
+- US submarines threaten blockade fleet (≥60% → max 35% blockade)
+- Japan controls northern approaches via Okinawa (full engagement → max 30%)
+- Other allies (Australia, Philippines) provide additional reduction
+- Blockade effectiveness = min(all caps) - allied reduction
 
 **Landing Keywords Detected:**
 - 發動登陸、登陸作戰、兩棲登陸、搶灘、登陸行動
