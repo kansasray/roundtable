@@ -10,6 +10,9 @@
 
 | Commit | Description |
 |--------|-------------|
+| `7ca8ccb` | Add blockade prerequisites: must weaken US/Japan forces first |
+| `39a453a` | Add landing prerequisites: min turns, air/naval superiority required |
+| `c74cc48` | Update README and claude.md with language selection feature |
 | `5236e67` | Add language selection (Traditional Chinese / English) to web app |
 | `9dc73a2` | Add dynamic landing zone decision based on battle development |
 | `cd7cd61` | Change default role assignments: China to Grok, Referee to ChatGPT |
@@ -193,6 +196,9 @@ roundtable/
 - Prompt now explains strategic risks of premature landing
 - System rejects landing attempts if prerequisites not met
 
+**Landing Keywords Detected:**
+- 發動登陸、登陸作戰、兩棲登陸、搶灘、登陸行動
+
 ### 3. Blockade Prerequisites (NEW)
 
 **Realistic blockade mechanics - must weaken US/Japan first:**
@@ -202,10 +208,7 @@ roundtable/
 - Other allies (Australia, Philippines) provide additional reduction
 - Blockade effectiveness = min(all caps) - allied reduction
 
-**Landing Keywords Detected:**
-- 發動登陸、登陸作戰、兩棲登陸、搶灘、登陸行動
-
-### 3. Role Assignment Changes
+### 4. Role Assignment Changes
 
 **New Defaults:**
 - China: Grok (fewer content restrictions)
