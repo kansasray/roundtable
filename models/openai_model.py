@@ -9,12 +9,16 @@ from config import Config
 class ChatGPTModel(BaseModel):
     """ChatGPT model implementation."""
 
-    def __init__(self):
-        """Initialize the ChatGPT model."""
+    def __init__(self, model_id: str = None):
+        """Initialize the ChatGPT model.
+
+        Args:
+            model_id: Optional model ID to use. Defaults to config value.
+        """
         config = Config.MODELS["chatgpt"]
         super().__init__(
             name=config["name"],
-            model_id=config["model_id"],
+            model_id=model_id or config["model_id"],
             emoji=config["emoji"],
         )
         self.client = AsyncOpenAI(api_key=Config.OPENAI_API_KEY)

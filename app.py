@@ -51,6 +51,7 @@ TRANSLATIONS = {
         "input": "輸入",
         "output": "輸出",
         "tokens": "tokens",
+        "model_version": "模型版本",
 
         # Language
         "language": "語言",
@@ -138,6 +139,7 @@ TRANSLATIONS = {
         "input": "Input",
         "output": "Output",
         "tokens": "tokens",
+        "model_version": "Model Version",
 
         # Language
         "language": "Language",
@@ -278,19 +280,17 @@ def check_password() -> bool:
     return False
 
 
-@st.cache_resource
-def get_available_models() -> Dict[str, BaseModel]:
-    """Get available models that have valid API keys."""
+def get_available_models() -> Dict[str, bool]:
+    """Get available models that have valid API keys.
+
+    Returns a dict of model_key -> bool (has valid API key).
+    Note: No longer caches model instances since they depend on variant selection.
+    """
     available = {}
     for key in Config.DEFAULT_MODELS:
         api_key = Config.get_api_key(key)
         if api_key and api_key != f"your_{key}_api_key_here":
-            try:
-                model_class = MODEL_CLASSES.get(key)
-                if model_class:
-                    available[key] = model_class()
-            except Exception as e:
-                st.warning(f"Failed to initialize {key}: {e}")
+            available[key] = True
     return available
 
 
@@ -309,9 +309,10 @@ def initialize_models_for_discussion(selected_keys: List[str]) -> List[BaseModel
         model_class = MODEL_CLASSES.get(key)
         if model_class:
             try:
-                models.append(model_class())
+                variant_id = st.session_state.get("model_variants", {}).get(key)
+                models.append(model_class(model_id=variant_id))
             except Exception as e:
-                st.error(f"Failed to initialize {key}: {e}")
+                st.error(f"{t('failed_to_initialize')} {key}: {e}")
     return models
 
 
@@ -325,9 +326,10 @@ def initialize_models_for_wargame(role_assignments: Dict[str, str]) -> Optional[
             model_class = MODEL_CLASSES.get(model_name)
             if model_class:
                 try:
-                    initialized_cache[model_name] = model_class()
+                    variant_id = st.session_state.get("model_variants", {}).get(model_name)
+                    initialized_cache[model_name] = model_class(model_id=variant_id)
                 except Exception as e:
-                    st.error(f"Failed to initialize {model_name}: {e}")
+                    st.error(f"{t('failed_to_initialize')} {model_name}: {e}")
                     return None
         models[role] = initialized_cache[model_name]
 
@@ -755,6 +757,13 @@ def main():
     if "language" not in st.session_state:
         st.session_state.language = "zh-TW"
 
+    # Initialize model variants in session state
+    if "model_variants" not in st.session_state:
+        st.session_state.model_variants = {
+            key: Config.MODELS[key]["model_id"]
+            for key in Config.DEFAULT_MODELS
+        }
+
     # Check password
     if not check_password():
         st.stop()
@@ -792,6 +801,26 @@ def main():
         has_key = bool(Config.get_api_key(key))
         status = "✅" if has_key else "❌"
         st.sidebar.markdown(f"{status} {get_model_display_name(key)}")
+
+    st.sidebar.markdown("---")
+    st.sidebar.markdown(f"### {t('model_version')}")
+
+    for key in Config.DEFAULT_MODELS:
+        has_key = bool(Config.get_api_key(key))
+        if has_key:
+            variants = Config.MODELS[key].get("variants", [])
+            if variants:
+                variant_options = [v["id"] for v in variants]
+                variant_names = {v["id"]: v["name"] for v in variants}
+                current = st.session_state.model_variants.get(key, Config.MODELS[key]["model_id"])
+                selected = st.sidebar.selectbox(
+                    f"{Config.MODELS[key]['emoji']} {Config.MODELS[key]['name']}",
+                    options=variant_options,
+                    index=variant_options.index(current) if current in variant_options else 0,
+                    format_func=lambda x, names=variant_names: names.get(x, x),
+                    key=f"variant_{key}",
+                )
+                st.session_state.model_variants[key] = selected
 
     st.sidebar.markdown("---")
     st.sidebar.markdown(t("api_key_note"))

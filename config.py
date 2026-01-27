@@ -25,24 +25,46 @@ class Config:
             "model_id": "gpt-4o",
             "emoji": "🤖",
             "api_key_env": "OPENAI_API_KEY",
+            "variants": [
+                {"id": "gpt-4o", "name": "GPT-4o"},
+                {"id": "gpt-4o-mini", "name": "GPT-4o Mini"},
+                {"id": "gpt-4-turbo", "name": "GPT-4 Turbo"},
+                {"id": "o1", "name": "o1"},
+                {"id": "o3-mini", "name": "o3-mini"},
+            ],
         },
         "claude": {
             "name": "Claude",
             "model_id": "claude-sonnet-4-20250514",
             "emoji": "🟣",
             "api_key_env": "ANTHROPIC_API_KEY",
+            "variants": [
+                {"id": "claude-opus-4-20250514", "name": "Opus 4"},
+                {"id": "claude-sonnet-4-20250514", "name": "Sonnet 4"},
+                {"id": "claude-3-5-sonnet-20241022", "name": "Sonnet 3.5"},
+                {"id": "claude-3-5-haiku-20241022", "name": "Haiku 3.5"},
+            ],
         },
         "gemini": {
             "name": "Gemini",
             "model_id": "gemini-2.0-flash",
             "emoji": "🔵",
             "api_key_env": "GOOGLE_API_KEY",
+            "variants": [
+                {"id": "gemini-2.0-flash", "name": "2.0 Flash"},
+                {"id": "gemini-1.5-pro", "name": "1.5 Pro"},
+                {"id": "gemini-1.5-flash", "name": "1.5 Flash"},
+            ],
         },
         "grok": {
             "name": "Grok",
             "model_id": "grok-3-beta",
             "emoji": "⚡",
             "api_key_env": "XAI_API_KEY",
+            "variants": [
+                {"id": "grok-3-beta", "name": "Grok 3"},
+                {"id": "grok-2", "name": "Grok 2"},
+            ],
         },
     }
 

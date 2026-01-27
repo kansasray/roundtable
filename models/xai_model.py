@@ -9,12 +9,16 @@ from config import Config
 class GrokModel(BaseModel):
     """Grok model implementation using xAI's OpenAI-compatible API."""
 
-    def __init__(self):
-        """Initialize the Grok model."""
+    def __init__(self, model_id: str = None):
+        """Initialize the Grok model.
+
+        Args:
+            model_id: Optional model ID to use. Defaults to config value.
+        """
         config = Config.MODELS["grok"]
         super().__init__(
             name=config["name"],
-            model_id=config["model_id"],
+            model_id=model_id or config["model_id"],
             emoji=config["emoji"],
         )
         self.client = AsyncOpenAI(

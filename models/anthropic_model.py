@@ -9,12 +9,16 @@ from config import Config
 class ClaudeModel(BaseModel):
     """Claude model implementation."""
 
-    def __init__(self):
-        """Initialize the Claude model."""
+    def __init__(self, model_id: str = None):
+        """Initialize the Claude model.
+
+        Args:
+            model_id: Optional model ID to use. Defaults to config value.
+        """
         config = Config.MODELS["claude"]
         super().__init__(
             name=config["name"],
-            model_id=config["model_id"],
+            model_id=model_id or config["model_id"],
             emoji=config["emoji"],
         )
         self.client = AsyncAnthropic(api_key=Config.ANTHROPIC_API_KEY)

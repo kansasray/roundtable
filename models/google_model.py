@@ -10,12 +10,16 @@ from config import Config
 class GeminiModel(BaseModel):
     """Gemini model implementation."""
 
-    def __init__(self):
-        """Initialize the Gemini model."""
+    def __init__(self, model_id: str = None):
+        """Initialize the Gemini model.
+
+        Args:
+            model_id: Optional model ID to use. Defaults to config value.
+        """
         config = Config.MODELS["gemini"]
         super().__init__(
             name=config["name"],
-            model_id=config["model_id"],
+            model_id=model_id or config["model_id"],
             emoji=config["emoji"],
         )
         genai.configure(api_key=Config.GOOGLE_API_KEY)
