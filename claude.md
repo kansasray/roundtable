@@ -2,7 +2,7 @@
 
 ## Project: AI Roundtable Discussion System
 
-### Last Updated: 2026-01-26
+### Last Updated: 2026-01-27
 
 ---
 
@@ -10,6 +10,7 @@
 
 | Commit | Description |
 |--------|-------------|
+| `ef362ba` | Add model variant selection in sidebar for all AI providers |
 | `7ca8ccb` | Add blockade prerequisites: must weaken US/Japan forces first |
 | `39a453a` | Add landing prerequisites: min turns, air/naval superiority required |
 | `c74cc48` | Update README and claude.md with language selection feature |
@@ -29,20 +30,30 @@
 
 ## Current Features
 
-### 1. Web App - Multi-language Support (NEW)
+### 1. Web App - Model Variant Selection (NEW)
+- **Location**: Sidebar under "Model Version" section
+- **Scope**: Both Roundtable and Wargame modes
+- **Persistence**: Session state
+- **Available Variants**:
+  - ChatGPT: GPT-4o, GPT-4o Mini, GPT-4 Turbo, o1, o3-mini
+  - Claude: Opus 4, Sonnet 4, Sonnet 3.5, Haiku 3.5
+  - Gemini: 2.0 Flash, 1.5 Pro, 1.5 Flash
+  - Grok: Grok 3, Grok 2
+
+### 2. Web App - Multi-language Support
 - **Languages**: Traditional Chinese (zh-TW), English (en)
 - **Default**: Traditional Chinese
 - **Selector Locations**: Login page, Sidebar
 - **Persistence**: Session state
 
-### 2. AI Roundtable Discussion
+### 3. AI Roundtable Discussion
 - Multi-AI participation: ChatGPT (GPT-4o), Claude, Gemini, Grok
 - Multi-round discussion with cross-AI visibility
 - Automatic consensus generation
 - Parallel API requests for efficiency
 - Flexible AI and round configuration
 
-### 3. Taiwan Strait Wargame Simulation
+### 4. Taiwan Strait Wargame Simulation
 
 #### Core Mechanics
 - Turn-based military simulation
@@ -163,9 +174,23 @@ roundtable/
 
 ---
 
-## Recent Changes (2026-01-26)
+## Recent Changes (2026-01-27)
 
-### 1. Multi-language Support (Latest)
+### 1. Model Variant Selection (Latest)
+
+**Features:**
+- `variants` list added to each model in `config.py`
+- Model classes accept optional `model_id` parameter
+- Variant selector dropdowns in sidebar under "Model Version" section
+- `model_variants` session state tracks selected variants
+- Translations added: `model_version` (zh-TW: 模型版本, en: Model Version)
+
+**Implementation:**
+- `config.py`: Added variants list to MODELS dict
+- `models/*.py`: Added `model_id` parameter to `__init__`
+- `app.py`: Added variant selectors, updated model initialization
+
+### 2. Multi-language Support
 
 **Features:**
 - TRANSLATIONS dictionary with 80+ UI strings in zh-TW and en
@@ -181,7 +206,7 @@ roundtable/
 - Token usage statistics
 - All error messages
 
-### 2. Dynamic Landing Zone Decision
+### 3. Dynamic Landing Zone Decision
 
 **Features:**
 - `landing_launched` flag tracks landing status
@@ -199,7 +224,7 @@ roundtable/
 **Landing Keywords Detected:**
 - 發動登陸、登陸作戰、兩棲登陸、搶灘、登陸行動
 
-### 3. Blockade Prerequisites (NEW)
+### 4. Blockade Prerequisites
 
 **Realistic blockade mechanics - must weaken US/Japan first:**
 - US carrier groups control blockade ceiling (≥70% → max 25% blockade)
@@ -208,7 +233,7 @@ roundtable/
 - Other allies (Australia, Philippines) provide additional reduction
 - Blockade effectiveness = min(all caps) - allied reduction
 
-### 4. Role Assignment Changes
+### 5. Role Assignment Changes
 
 **New Defaults:**
 - China: Grok (fewer content restrictions)
@@ -218,12 +243,12 @@ roundtable/
 
 ## API Integration
 
-| AI | SDK | Model |
-|----|-----|-------|
-| ChatGPT | `openai` | gpt-4o |
-| Claude | `anthropic` | claude-sonnet-4-20250514 |
-| Gemini | `google-generativeai` | gemini-2.0-flash |
-| Grok | `openai` (compatible) | grok-3-beta |
+| AI | SDK | Default Model | Available Variants |
+|----|-----|---------------|-------------------|
+| ChatGPT | `openai` | gpt-4o | GPT-4o, GPT-4o Mini, GPT-4 Turbo, o1, o3-mini |
+| Claude | `anthropic` | claude-sonnet-4-20250514 | Opus 4, Sonnet 4, Sonnet 3.5, Haiku 3.5 |
+| Gemini | `google-generativeai` | gemini-2.0-flash | 2.0 Flash, 1.5 Pro, 1.5 Flash |
+| Grok | `openai` (compatible) | grok-3-beta | Grok 3, Grok 2 |
 
 ---
 
