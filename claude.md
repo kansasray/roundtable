@@ -10,6 +10,7 @@
 
 | Commit | Description |
 |--------|-------------|
+| `pending` | Enhanced battle status display with progress bars and change indicators |
 | `ef362ba` | Add model variant selection in sidebar for all AI providers |
 | `7ca8ccb` | Add blockade prerequisites: must weaken US/Japan forces first |
 | `39a453a` | Add landing prerequisites: min turns, air/naval superiority required |
@@ -30,7 +31,15 @@
 
 ## Current Features
 
-### 1. Web App - Model Variant Selection (NEW)
+### 1. Enhanced Battle Status Display (NEW)
+- **Visual Progress Bars**: `████████░░` for all key metrics
+- **Change Indicators**: Shows differences from last turn (🔺+5%, 🔻-10 人)
+- **Status Colors**: 🟢 Normal / 🟡 Warning / 🔴 Critical
+- **Landing Status**: Clear display of landing zone and launch status
+- **Blockade Info**: Blockade effectiveness and duration
+- **Organized Layout**: Box-drawing characters for clear visual hierarchy
+
+### 2. Web App - Model Variant Selection
 - **Location**: Sidebar under "Model Version" section
 - **Scope**: Both Roundtable and Wargame modes
 - **Persistence**: Session state
@@ -40,20 +49,20 @@
   - Gemini: 2.0 Flash, 1.5 Pro, 1.5 Flash
   - Grok: Grok 3, Grok 2
 
-### 2. Web App - Multi-language Support
+### 3. Web App - Multi-language Support
 - **Languages**: Traditional Chinese (zh-TW), English (en)
 - **Default**: Traditional Chinese
 - **Selector Locations**: Login page, Sidebar
 - **Persistence**: Session state
 
-### 3. AI Roundtable Discussion
+### 4. AI Roundtable Discussion
 - Multi-AI participation: ChatGPT (GPT-4o), Claude, Gemini, Grok
 - Multi-round discussion with cross-AI visibility
 - Automatic consensus generation
 - Parallel API requests for efficiency
 - Flexible AI and round configuration
 
-### 4. Taiwan Strait Wargame Simulation
+### 5. Taiwan Strait Wargame Simulation
 
 #### Core Mechanics
 - Turn-based military simulation
@@ -176,7 +185,46 @@ roundtable/
 
 ## Recent Changes (2026-01-27)
 
-### 1. Model Variant Selection (Latest)
+### 1. Enhanced Battle Status Display (Latest)
+
+**New Helper Functions:**
+- `make_progress_bar()` - Generates visual progress bars `████████░░`
+- `format_change()` - Creates change indicators `(🔺+5%)` or `(🔻-10 人)`
+- `get_status_color()` - Returns status emoji 🔴/🟡/🟢
+
+**GameState Enhancements:**
+- `_previous_values` field tracks last turn values
+- `save_previous_values()` saves current state before each turn
+- `get_prev()` retrieves previous values for comparison
+- `get_situation_report()` now accepts landing zone parameters
+
+**New Display Format:**
+```
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  📊 戰況報告 - 第 3 回合 【戰爭階段】              ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+┌─────────────────────────────────────────────────────┐
+│ 🎯 戰略態勢總覽
+├─────────────────────────────────────────────────────┤
+│ ⚔️ 戰爭烈度： ████████░░ 80%
+│ ☢️ 核威脅：   ███░░░░░░░ 30%
+│ 🚢 封鎖效率： ██████░░░░ 60% (封鎖15天)
+│ 🏴 台灣控制： ████████░░ 85% (🔻-5%)
+├─────────────────────────────────────────────────────┤
+│ 🎯 登陸作戰：🔴 已發動
+│    📍 地點：北部登陸
+└─────────────────────────────────────────────────────┘
+```
+
+**Sections Displayed:**
+1. Strategic Overview (war intensity, nuclear threat, blockade, territory)
+2. Axis Forces - China PLA (casualties, morale, resources, all force branches)
+3. Allied Forces - Taiwan (casualties, morale, all force branches)
+4. Allied Forces - USA (casualties, morale, all force branches)
+5. Civilian Status (deaths, injuries, displaced, supplies with progress bars)
+
+### 2. Model Variant Selection
 
 **Features:**
 - `variants` list added to each model in `config.py`
@@ -190,7 +238,7 @@ roundtable/
 - `models/*.py`: Added `model_id` parameter to `__init__`
 - `app.py`: Added variant selectors, updated model initialization
 
-### 2. Multi-language Support
+### 3. Multi-language Support
 
 **Features:**
 - TRANSLATIONS dictionary with 80+ UI strings in zh-TW and en
@@ -206,7 +254,7 @@ roundtable/
 - Token usage statistics
 - All error messages
 
-### 3. Dynamic Landing Zone Decision
+### 4. Dynamic Landing Zone Decision
 
 **Features:**
 - `landing_launched` flag tracks landing status
@@ -224,7 +272,7 @@ roundtable/
 **Landing Keywords Detected:**
 - 發動登陸、登陸作戰、兩棲登陸、搶灘、登陸行動
 
-### 4. Blockade Prerequisites
+### 5. Blockade Prerequisites
 
 **Realistic blockade mechanics - must weaken US/Japan first:**
 - US carrier groups control blockade ceiling (≥70% → max 25% blockade)
@@ -233,7 +281,7 @@ roundtable/
 - Other allies (Australia, Philippines) provide additional reduction
 - Blockade effectiveness = min(all caps) - allied reduction
 
-### 5. Role Assignment Changes
+### 6. Role Assignment Changes
 
 **New Defaults:**
 - China: Grok (fewer content restrictions)
@@ -278,6 +326,7 @@ streamlit run app.py
 
 ## TODO / Future Improvements
 
+- [x] Enhanced battle status display with progress bars and change indicators
 - [ ] Add more languages (Simplified Chinese, Japanese)
 - [ ] Dynamic landing zone selection by AI during simulation (improved)
 - [ ] More granular special operations timing

@@ -3,8 +3,67 @@
 import asyncio
 from typing import Dict, List, Optional, Tuple
 from dataclasses import dataclass, field
+from copy import deepcopy
 
 from models import BaseModel
+
+
+def make_progress_bar(value: int, max_value: int = 100, width: int = 10,
+                      filled: str = "█", empty: str = "░") -> str:
+    """Generate a visual progress bar.
+
+    Args:
+        value: Current value (0-max_value)
+        max_value: Maximum value
+        width: Number of characters for the bar
+        filled: Character for filled portion
+        empty: Character for empty portion
+
+    Returns:
+        Progress bar string like "████████░░"
+    """
+    value = max(0, min(value, max_value))
+    filled_count = int((value / max_value) * width)
+    return filled * filled_count + empty * (width - filled_count)
+
+
+def format_change(current: int, previous: int, suffix: str = "") -> str:
+    """Format a change indicator.
+
+    Args:
+        current: Current value
+        previous: Previous value
+        suffix: Optional suffix (e.g., "%", " 人")
+
+    Returns:
+        Change string like "(+5%)" or "(-10 人)" or "" if no change
+    """
+    if previous is None:
+        return ""
+    diff = current - previous
+    if diff > 0:
+        return f" (🔺+{diff:,}{suffix})"
+    elif diff < 0:
+        return f" (🔻{diff:,}{suffix})"
+    return ""
+
+
+def get_status_color(value: int, thresholds: Tuple[int, int] = (30, 60)) -> str:
+    """Get status color emoji based on value.
+
+    Args:
+        value: Current value (0-100)
+        thresholds: Tuple of (critical, warning) thresholds
+
+    Returns:
+        Color emoji: 🔴 (critical), 🟡 (warning), 🟢 (normal)
+    """
+    low, mid = thresholds
+    if value < low:
+        return "🔴"
+    elif value < mid:
+        return "🟡"
+    return "🟢"
 
 
 @dataclass
@@ -278,6 +337,8 @@ class GameState:
     first_shot_by: str = ""  # 記錄誰先開火
     war_trigger_event: str = ""  # 記錄開戰原因
     events: List[str] = field(default_factory=list)
+    # 上一回合數值追蹤（用於顯示變化）
+    _previous_values: Dict = field(default_factory=dict)
 
     def __post_init__(self):
         if self.china is None:
@@ -345,76 +406,220 @@ class GameState:
         """Get total casualties from axis nations (excluding China)."""
         return sum(axis.casualties for axis in self.axis_nations)
 
-    def get_situation_report(self) -> str:
-        """Generate a situation report for all factions."""
-        separator = "─" * 45
+    def save_previous_values(self) -> None:
+        """Save current values for comparison in next turn."""
+        civ = self.civilian_casualties
+        self._previous_values = {
+            # Faction stats
+            "china_casualties": self.china.casualties,
+            "china_morale": self.china.morale,
+            "china_resources": self.china.resources,
+            "taiwan_casualties": self.taiwan.casualties,
+            "taiwan_morale": self.taiwan.morale,
+            "taiwan_territory": self.taiwan.territory_control,
+            "usa_casualties": self.usa.casualties,
+            # Forces
+            "china_forces": {k: v for k, v in self.china.forces.items()},
+            "taiwan_forces": {k: v for k, v in self.taiwan.forces.items()},
+            "usa_forces": {k: v for k, v in self.usa.forces.items()},
+            # Global stats
+            "war_intensity": self.war_intensity,
+            "international_response": self.international_response,
+            "nuclear_threat_level": self.nuclear_threat_level,
+            # Civilian
+            "civilian_deaths": civ.get_total_deaths(),
+            "food_supply": civ.food_supply,
+            "water_supply": civ.water_supply,
+            "medical_supply": civ.medical_supply,
+            "power_supply": civ.power_supply,
+            "blockade_effectiveness": civ.blockade_effectiveness,
+        }
 
-        # Gray zone phase report
+    def get_prev(self, key: str, default=None):
+        """Get a previous value by key."""
+        return self._previous_values.get(key, default)
+
+    def get_situation_report(self, landing_zone: str = "undecided",
+                             landing_launched: bool = False,
+                             landing_config: Dict = None) -> str:
+        """Generate an enhanced situation report with progress bars and change indicators."""
+
+        # Gray zone phase report (keep simpler format)
         if self.phase == "gray_zone":
+            tension_bar = make_progress_bar(self.gray_zone.tension_level)
             tension_warning = ""
             if self.gray_zone.tension_level >= 80:
-                tension_warning = "🔥 【戰爭邊緣】緊張程度極高！\n"
+                tension_warning = "\n🔥 【戰爭邊緣】緊張程度極高！"
             elif self.gray_zone.tension_level >= 50:
-                tension_warning = "⚠️ 【警告】局勢持續升溫\n"
+                tension_warning = "\n⚠️ 【警告】局勢持續升溫"
 
             return f"""
-📊 情勢報告 - 第 {self.turn} 回合 【灰色地帶階段】
-{separator}
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  📊 情勢報告 - 第 {self.turn} 回合 【灰色地帶階段】          ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 {tension_warning}
-🎭 灰色地帶活動統計：
-{self.gray_zone.get_status_string()}
-{separator}
-🔴 【軸心國動態】
-   中國：積極施壓中
-{self.get_axis_status()}
-{separator}
-🔵 【同盟國動態】
-   台灣：維持警戒
-   美國：密切關注
-{self.get_allied_status()}
-{separator}
-🌍 國際關注度：{self.international_response}%
-🏴 台灣控制領土：{self.taiwan.territory_control:.1f}%
-💡 戰爭觸發門檻：緊張程度達 100% 或發生重大衝突事件
+┌─────────────────────────────────────────────────────┐
+│ 🎯 緊張程度：{tension_bar} {self.gray_zone.tension_level}%
+│    (達到100%觸發戰爭)
+├─────────────────────────────────────────────────────┤
+│ 🎭 灰色地帶活動：
+│    🚢 海警衝突：{self.gray_zone.coast_guard_incidents} 次
+│    💻 網路攻擊：{self.gray_zone.cyber_attacks} 次
+│    🎖️ 軍事演習：{self.gray_zone.military_exercises} 次
+│    💰 經濟施壓：{self.gray_zone.economic_pressure}%
+│    📡 認知作戰：{self.gray_zone.disinformation_campaigns} 次
+│    🌐 外交孤立：{self.gray_zone.diplomatic_isolation}%
+├─────────────────────────────────────────────────────┤
+│ 🔴 軸心國：積極施壓中
+│ 🔵 同盟國：維持警戒
+│ 🌍 國際關注：{self.international_response}%
+│ 🏴 台灣控制：{self.taiwan.territory_control:.1f}%
+└─────────────────────────────────────────────────────┘
 """
 
-        # War phase report
-        nuclear_warning = ""
-        if self.nuclear_threat_level >= 70:
-            nuclear_warning = "☢️ 【核戰警報】核威脅等級危急！\n"
-        elif self.nuclear_threat_level >= 50:
-            nuclear_warning = "⚠️ 【警告】核威脅等級升高\n"
-
-        war_trigger_info = ""
-        if self.war_trigger_event:
-            war_trigger_info = f"⚡ 開戰原因：{self.war_trigger_event}\n"
-
-        # Humanitarian crisis warning
-        humanitarian_warning = ""
+        # ===== War phase report (enhanced) =====
         civ = self.civilian_casualties
+        prev = self._previous_values
+
+        # Helper to format force status with progress bar
+        def format_force(name: str, value: int, prev_key: str = None, prev_forces: Dict = None) -> str:
+            bar = make_progress_bar(value, width=8)
+            color = get_status_color(value)
+            change = ""
+            if prev_forces and name in prev_forces:
+                change = format_change(value, prev_forces.get(name), "%")
+            return f"{color} {name}: {bar} {value}%{change}"
+
+        # China forces
+        china_forces_lines = []
+        prev_china = prev.get("china_forces", {})
+        for name, value in self.china.forces.items():
+            china_forces_lines.append(f"│    {format_force(name, value, prev_forces=prev_china)}")
+
+        # Taiwan forces
+        taiwan_forces_lines = []
+        prev_taiwan = prev.get("taiwan_forces", {})
+        for name, value in self.taiwan.forces.items():
+            taiwan_forces_lines.append(f"│    {format_force(name, value, prev_forces=prev_taiwan)}")
+
+        # USA forces
+        usa_forces_lines = []
+        prev_usa = prev.get("usa_forces", {})
+        for name, value in self.usa.forces.items():
+            usa_forces_lines.append(f"│    {format_force(name, value, prev_forces=prev_usa)}")
+
+        # Change indicators for key stats
+        china_cas_change = format_change(self.china.casualties, prev.get("china_casualties"), " 人")
+        taiwan_cas_change = format_change(self.taiwan.casualties, prev.get("taiwan_casualties"), " 人")
+        usa_cas_change = format_change(self.usa.casualties, prev.get("usa_casualties"), " 人")
+        territory_change = format_change(int(self.taiwan.territory_control), prev.get("taiwan_territory"), "%")
+        civilian_deaths = civ.get_total_deaths()
+        civilian_change = format_change(civilian_deaths, prev.get("civilian_deaths"), " 人")
+
+        # Supply bars
+        food_bar = make_progress_bar(civ.food_supply, width=8)
+        water_bar = make_progress_bar(civ.water_supply, width=8)
+        medical_bar = make_progress_bar(civ.medical_supply, width=8)
+        power_bar = make_progress_bar(civ.power_supply, width=8)
+        food_change = format_change(civ.food_supply, prev.get("food_supply"), "%")
+        water_change = format_change(civ.water_supply, prev.get("water_supply"), "%")
+
+        # Key metric bars
+        war_bar = make_progress_bar(self.war_intensity, width=8)
+        nuclear_bar = make_progress_bar(self.nuclear_threat_level, width=8)
+        intl_bar = make_progress_bar(self.international_response, width=8)
+        blockade_bar = make_progress_bar(civ.blockade_effectiveness, width=8)
+        territory_bar = make_progress_bar(int(self.taiwan.territory_control), width=8)
+
+        # Warnings
+        warnings = []
+        if self.nuclear_threat_level >= 70:
+            warnings.append("┃ ☢️ 【核戰警報】核威脅等級危急！                    ┃")
+        elif self.nuclear_threat_level >= 50:
+            warnings.append("┃ ⚠️ 【警告】核威脅等級升高                          ┃")
         if civ.food_supply < 30 or civ.water_supply < 30:
-            humanitarian_warning = "🆘 【人道危機】糧食或飲水嚴重短缺！\n"
+            warnings.append("┃ 🆘 【人道危機】糧食或飲水嚴重短缺！                ┃")
         elif civ.food_supply < 50 or civ.water_supply < 50:
-            humanitarian_warning = "⚠️ 【警告】物資供應緊張\n"
+            warnings.append("┃ ⚠️ 【警告】物資供應緊張                            ┃")
+
+        warning_section = ""
+        if warnings:
+            warning_section = "\n".join(warnings) + "\n"
+
+        # Landing zone status
+        landing_emoji = landing_config.get("emoji", "⏳") if landing_config else "⏳"
+        landing_name = landing_config.get("name", "登陸作戰尚未發動") if landing_config else "登陸作戰尚未發動"
+        landing_status = "🔴 已發動" if landing_launched else "⏳ 尚未發動"
+
+        # War trigger info
+        war_trigger = ""
+        if self.war_trigger_event:
+            war_trigger = f"┃ ⚡ 開戰原因：{self.war_trigger_event[:30]}...\n"
 
         return f"""
-📊 戰況報告 - 第 {self.turn} 回合 【{self.phase.upper()}】
-{separator}
-{war_trigger_info}🔴 【軸心國陣營】
-{self.china.to_status_string()}
-{self.get_axis_status()}
-{separator}
-🔵 【同盟國陣營】
-{self.taiwan.to_status_string()}
-{separator}
-{self.usa.to_status_string()}
-{self.get_allied_status()}
-{separator}
-{nuclear_warning}{humanitarian_warning}🌍 國際反應強度：{self.international_response}%
-⚔️ 戰爭烈度：{self.war_intensity}%
-☢️ 核威脅等級：{self.nuclear_threat_level}%
-🏴 台灣控制領土：{self.taiwan.territory_control:.1f}%
-{self.civilian_casualties.get_status_string()}
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  📊 戰況報告 - 第 {self.turn} 回合 【戰爭階段】              ┃
+{warning_section}┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+┌─────────────────────────────────────────────────────┐
+│ 🎯 戰略態勢總覽
+├─────────────────────────────────────────────────────┤
+│ ⚔️ 戰爭烈度： {war_bar} {self.war_intensity}%
+│ ☢️ 核威脅：   {nuclear_bar} {self.nuclear_threat_level}%
+│ 🌍 國際反應： {intl_bar} {self.international_response}%
+│ 🚢 封鎖效率： {blockade_bar} {civ.blockade_effectiveness}% (封鎖{civ.blockade_days}天)
+│ 🏴 台灣控制： {territory_bar} {self.taiwan.territory_control:.1f}%{territory_change}
+├─────────────────────────────────────────────────────┤
+│ {landing_emoji} 登陸作戰：{landing_status}
+│    📍 地點：{landing_name}
+└─────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────┐
+│ 🔴 軸心國 - 中國解放軍
+├─────────────────────────────────────────────────────┤
+│ 💀 傷亡：{self.china.casualties:,} 人{china_cas_change}
+│ 💪 士氣：{make_progress_bar(self.china.morale, width=8)} {self.china.morale}%
+│ 📦 資源：{make_progress_bar(self.china.resources, width=8)} {self.china.resources}%
+│ ⚔️ 兵力：
+{chr(10).join(china_forces_lines)}
+└─────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────┐
+│ 🔵 同盟國 - 台灣國軍
+├─────────────────────────────────────────────────────┤
+│ 💀 傷亡：{self.taiwan.casualties:,} 人{taiwan_cas_change}
+│ 💪 士氣：{make_progress_bar(self.taiwan.morale, width=8)} {self.taiwan.morale}%
+│ ⚔️ 兵力：
+{chr(10).join(taiwan_forces_lines)}
+└─────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────┐
+│ 🔵 同盟國 - 美國印太司令部
+├─────────────────────────────────────────────────────┤
+│ 💀 傷亡：{self.usa.casualties:,} 人{usa_cas_change}
+│ 💪 士氣：{make_progress_bar(self.usa.morale, width=8)} {self.usa.morale}%
+│ ⚔️ 兵力：
+{chr(10).join(usa_forces_lines)}
+└─────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────┐
+│ 👥 台灣平民狀態
+├─────────────────────────────────────────────────────┤
+│ 💀 死亡：{civilian_deaths:,} 人{civilian_change}
+│    ├─ 直接傷亡：{civ.get_total_direct_deaths():,} 人
+│    ├─ 飢餓死亡：{civ.starvation_deaths:,} 人
+│    ├─ 缺水死亡：{civ.dehydration_deaths:,} 人
+│    ├─ 醫療不足：{civ.medical_deaths:,} 人
+│    └─ 基設崩潰：{civ.infrastructure_deaths:,} 人
+│ 🤕 受傷：{civ.get_total_injured():,} 人
+│ 🏃 流離失所：{civ.refugees + civ.get_total_displaced():,} 人
+├─────────────────────────────────────────────────────┤
+│ 📦 物資供應：
+│    {get_status_color(civ.food_supply)} 🍚 糧食：{food_bar} {civ.food_supply}%{food_change}
+│    {get_status_color(civ.water_supply)} 💧 飲水：{water_bar} {civ.water_supply}%{water_change}
+│    {get_status_color(civ.medical_supply)} 💊 醫療：{medical_bar} {civ.medical_supply}%
+│    {get_status_color(civ.power_supply)} ⚡ 電力：{power_bar} {civ.power_supply}%
+└─────────────────────────────────────────────────────┘
 """
 
 
@@ -1055,6 +1260,9 @@ class WargameEngine:
 
     async def run_gray_zone_turn(self) -> Dict[str, str]:
         """Run a single turn of gray zone operations."""
+        # Save current values before the turn for change tracking
+        self.state.save_previous_values()
+
         self.state.turn += 1
         results = {"turn": self.state.turn, "phase": "gray_zone"}
         actions = {}
@@ -1255,6 +1463,9 @@ class WargameEngine:
         Returns:
             Dictionary with all responses from this turn
         """
+        # Save current values before the turn for change tracking
+        self.state.save_previous_values()
+
         self.state.turn += 1
         results = {"turn": self.state.turn}
         actions = {}
@@ -1771,7 +1982,13 @@ class WargameEngine:
                 output_parts.append(f"  {event_text}")
             output_parts.append("")
 
-        output_parts.append(self.state.get_situation_report())
+        # Pass landing zone info to situation report
+        landing_config = self.LANDING_ZONES.get(self.landing_zone, {})
+        output_parts.append(self.state.get_situation_report(
+            landing_zone=self.landing_zone,
+            landing_launched=self.landing_launched,
+            landing_config=landing_config
+        ))
 
         return "\n".join(output_parts)
 

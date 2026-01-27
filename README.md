@@ -24,6 +24,7 @@ A Python application that enables ChatGPT, Claude, Gemini, and Grok to discuss q
 - **Axis vs Allied Powers**: Complete multi-nation alliance confrontation simulation
 - **Gray Zone Phase**: Simulates pre-war coast guard conflicts, cyber attacks, military exercises
 - **Landing Zone Strategy**: Choose from north, central, south, or multi-point landing
+- **Enhanced Battle Status Display**: Visual progress bars, change indicators, and clear layout
 - **Civilian Casualty Tracking**: Regional (North/Central/South/East) statistics for direct and indirect casualties
 - **Supply Simulation**: Tracks food, water, medical supplies, and power status
 - **Special Operations**: Random events including infiltration, cyber warfare, decapitation strikes
@@ -211,6 +212,49 @@ Deaths and injuries from missile attacks, shelling, and air raids
 | **Central** | 5.5M | Industrial zone, Taichung Port | Power outage impacts industry |
 | **South** | 6.3M | Kaohsiung Port, naval base | Blockade impacts supplies |
 | **East** | 1.2M | Mountains, geographically isolated | Difficult resupply, limited medical |
+
+---
+
+## Enhanced Battle Status Display
+
+The wargame features an enhanced battle status display with clear visual indicators:
+
+### Visual Progress Bars
+All key metrics are displayed with progress bars for quick assessment:
+```
+⚔️ 戰爭烈度： ████████░░ 80%
+☢️ 核威脅：   ███░░░░░░░ 30%
+🚢 封鎖效率： ██████░░░░ 60%
+🏴 台灣控制： ████████░░ 85%
+```
+
+### Change Indicators
+Each turn shows changes from the previous turn:
+- 🔺 Increase: `(🔺+1,200 人)` or `(🔺+5%)`
+- 🔻 Decrease: `(🔻-3%)` or `(🔻-500 人)`
+
+### Status Colors
+Resource and force levels use color indicators:
+- 🟢 Normal (≥60%)
+- 🟡 Warning (30-59%)
+- 🔴 Critical (<30%)
+
+### Landing & Blockade Status
+Clear display of strategic operations:
+```
+┌─────────────────────────────────────────────────────┐
+│ 🎯 登陸作戰：🔴 已發動
+│    📍 地點：北部登陸
+│ 🚢 封鎖效率： ██████░░░░ 60% (封鎖15天)
+└─────────────────────────────────────────────────────┘
+```
+
+### Organized Sections
+Battle status is organized into clear sections:
+1. **Strategic Overview** - War intensity, nuclear threat, blockade, territory control
+2. **Axis Forces** - China PLA status with all force branches
+3. **Allied Forces** - Taiwan and USA status
+4. **Civilian Status** - Casualties, supplies, humanitarian situation
 
 ---
 
