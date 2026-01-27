@@ -10,6 +10,7 @@ A Python application that enables ChatGPT, Claude, Gemini, and Grok to discuss q
 - **Multi-language Support**: Traditional Chinese (繁體中文) and English
 - **Language Selector**: Available on login page and sidebar
 - **Default Language**: Traditional Chinese
+- **Model Variant Selection**: Choose specific model versions for each AI provider in sidebar
 
 ### AI Roundtable Discussion
 - **Multi-AI Participation**: Supports ChatGPT (GPT-4o), Claude, Gemini, and Grok
@@ -266,12 +267,14 @@ roundtable/
 
 ### Models Used
 
-| AI | SDK | Model | Notes |
-|----|-----|-------|-------|
-| ChatGPT | `openai` | gpt-4o | Versatile, but has content restrictions |
-| Claude | `anthropic` | claude-sonnet-4-20250514 | Strong analysis and reasoning |
-| Gemini | `google-generativeai` | gemini-2.0-flash | Multimodal, lower cost |
-| Grok | `openai` (compatible) | grok-3-beta | Fewer content restrictions |
+| AI | SDK | Default Model | Available Variants |
+|----|-----|---------------|-------------------|
+| ChatGPT | `openai` | gpt-4o | GPT-4o, GPT-4o Mini, GPT-4 Turbo, o1, o3-mini |
+| Claude | `anthropic` | claude-sonnet-4-20250514 | Opus 4, Sonnet 4, Sonnet 3.5, Haiku 3.5 |
+| Gemini | `google-generativeai` | gemini-2.0-flash | 2.0 Flash, 1.5 Pro, 1.5 Flash |
+| Grok | `openai` (compatible) | grok-3-beta | Grok 3, Grok 2 |
+
+**Note**: Model variants can be selected in the sidebar under "Model Version" section.
 
 ### Cost Estimates
 
