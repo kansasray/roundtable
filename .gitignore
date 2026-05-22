@@ -32,3 +32,30 @@ dist/
 build/
 *.egg-info/
 streamlit_secrets.txt
+
+# Test / coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# === security-baseline (managed) ===
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+secrets.*
+*.keystore
+.DS_Store
+__pycache__/
+# === end security-baseline ===
+# Keep the committed Streamlit secrets *template* visible (real
+# secrets.toml is still ignored by the rule above + the line near the top).
+!.streamlit/secrets.toml.example

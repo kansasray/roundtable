@@ -36,7 +36,8 @@ def format_change(current: int, previous: int, suffix: str = "") -> str:
         suffix: Optional suffix (e.g., "%", " 人")
 
     Returns:
-        Change string like "(+5%)" or "(-10 人)" or "" if no change
+        Change string like " (🔺+5%)" for an increase, " (🔻-10 人)"
+        for a decrease, or "" when there is no change (or previous is None).
     """
     if previous is None:
         return ""
@@ -1513,15 +1514,18 @@ class WargameEngine:
             results["usa"] = response
             self.history.append({"role": "usa", "summary": response[:100]})
 
-        # Phase 4: Referee evaluates
+        # Phase 4: Referee produces a narrative battle assessment for
+        # display. War-phase state, however, is advanced by deterministic
+        # turn formulas (see _advance_turn_state) — the referee text is
+        # not parsed into game numbers.
         if "referee" in self.models:
             prompt = self._get_referee_prompt(actions)
             response = await self.models["referee"].generate_response(prompt)
             results["referee"] = response
 
-            # Update game state based on referee assessment
-            # (In a more sophisticated version, we'd parse the referee's response)
-            self._update_state_from_assessment(response)
+        # Advance state deterministically regardless of whether a referee
+        # model is assigned, so the simulation still progresses.
+        self._advance_turn_state()
 
         return results
 
@@ -1818,11 +1822,20 @@ class WargameEngine:
 
         return events
 
-    def _update_state_from_assessment(self, assessment: str) -> None:
-        """Update game state based on referee's assessment.
+    def _advance_turn_state(self) -> None:
+        """Advance the war-phase game state by one turn.
 
-        This is a simplified version - a full implementation would parse
-        the assessment text to extract specific numbers.
+        IMPORTANT: war-phase combat resolution is *deterministic by
+        design*. Casualties, force degradation, territory control,
+        nuclear-threat and alliance escalation are all driven by the
+        turn-based formulas below. The referee LLM produces a narrative
+        battle assessment for display (the ``🎖️ 戰情評估`` block), but
+        that text is intentionally NOT parsed to mutate state — free-text
+        LLM output cannot be reliably converted into game numbers.
+
+        (The gray-zone phase is different: ``_check_war_trigger`` does
+        inspect the referee's gray-zone assessment for the explicit
+        ``【戰爭觸發】`` marker.)
         """
         # Check for special operations events
         special_ops_events = self._check_special_operations()
@@ -1963,7 +1976,7 @@ class WargameEngine:
 
         if "referee" in results:
             output_parts.extend([
-                f"\n🎖️ 戰情評估：",
+                f"\n🎖️ 戰情評估（敘述性分析，戰局數值由推演機制決定）：",
                 separator,
                 results["referee"],
                 "",

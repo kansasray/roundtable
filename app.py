@@ -2,13 +2,24 @@
 """Streamlit web application for AI Roundtable Discussion and Wargame Simulation."""
 
 import asyncio
-import streamlit as st
+import hmac
+import logging
+import time
+import traceback
 from typing import Dict, List, Optional, Type
+
+import streamlit as st
 
 from config import Config
 from models import ChatGPTModel, ClaudeModel, GeminiModel, GrokModel, BaseModel
 from engine import DiscussionEngine, ConsensusGenerator, WargameEngine
 
+
+logger = logging.getLogger("roundtable.app")
+
+# Login throttling: lock out after this many consecutive failures.
+MAX_LOGIN_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 60
 
 # Model class mapping
 MODEL_CLASSES: Dict[str, Type[BaseModel]] = {
@@ -39,6 +50,7 @@ TRANSLATIONS = {
         "password_prompt": "請輸入密碼",
         "incorrect_password": "密碼錯誤",
         "password_not_configured": "密碼未設定，請在 secrets 中設定 APP_PASSWORD。",
+        "login_locked": "登入嘗試次數過多，請於 {seconds} 秒後再試。",
         "select_mode": "選擇模式",
         "available_models": "可用模型",
         "api_key_note": "**注意**：請在 Streamlit secrets 或 `.env` 檔案中設定 API 金鑰。",
@@ -127,6 +139,7 @@ TRANSLATIONS = {
         "password_prompt": "Please enter the password",
         "incorrect_password": "Incorrect password",
         "password_not_configured": "Password not configured. Please set APP_PASSWORD in secrets.",
+        "login_locked": "Too many login attempts. Please try again in {seconds} seconds.",
         "select_mode": "Select Mode",
         "available_models": "Available Models",
         "api_key_note": "**Note**: Configure API keys in Streamlit secrets or `.env` file.",
@@ -225,13 +238,43 @@ def t(key: str, **kwargs) -> str:
 
 
 def run_async(coro):
-    """Run an async coroutine in a synchronous context."""
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
+    """Run an async coroutine in a synchronous context.
+
+    Uses ``asyncio.run`` so the event loop's lifecycle (including async
+    HTTP client cleanup) is managed consistently. ``asyncio.run`` creates
+    a fresh loop, runs the coroutine, and shuts down async generators
+    before closing — avoiding the ``RuntimeError: Event loop is closed``
+    class of bugs that arises when reusing a manually-closed loop.
+    """
+    return asyncio.run(coro)
+
+
+def get_configured_password(secrets=None) -> str:
+    """Return the configured APP_PASSWORD, or "" if it is not set.
+
+    ``st.secrets`` is a ``Secrets`` mapping that supports ``in`` and
+    ``[]`` lookup. Earlier Streamlit releases (within this project's
+    ``streamlit>=1.30.0`` floor) did NOT expose a ``.get()`` method, so
+    calling ``st.secrets.get(...)`` raised ``AttributeError`` and silently
+    broke login entirely. We therefore use the ``"KEY" in secrets``
+    membership check, which works on every supported Streamlit version
+    (and matches the pattern already used in ``config.py``).
+
+    Args:
+        secrets: Mapping to read from. Defaults to ``st.secrets``.
+
+    Returns:
+        The configured password string, or "" when absent / on error.
+    """
+    if secrets is None:
+        secrets = st.secrets
     try:
-        return loop.run_until_complete(coro)
-    finally:
-        loop.close()
+        if "APP_PASSWORD" in secrets:
+            return str(secrets["APP_PASSWORD"])
+        return ""
+    except Exception:
+        logger.exception("Failed to read APP_PASSWORD from secrets")
+        return ""
 
 
 def check_password() -> bool:
@@ -264,18 +307,46 @@ def check_password() -> bool:
             st.session_state.language = selected_lang
             st.rerun()
 
+    # Initialize login-throttling state.
+    if "login_failures" not in st.session_state:
+        st.session_state.login_failures = 0
+    if "login_locked_until" not in st.session_state:
+        st.session_state.login_locked_until = 0.0
+
     password = st.text_input(t("password_prompt"), type="password", key="password_input")
 
-    if st.button(t("login"), type="primary"):
-        try:
-            correct_password = st.secrets.get("APP_PASSWORD", "")
-            if password and password == correct_password:
-                st.session_state.authenticated = True
-                st.rerun()
+    if st.button(t("login"), type="primary", key="login"):
+        now = time.monotonic()
+
+        # Reject while locked out after too many failed attempts.
+        if now < st.session_state.login_locked_until:
+            wait = int(st.session_state.login_locked_until - now) + 1
+            st.error(t("login_locked", seconds=wait))
+            return False
+
+        # Read the configured password via a membership check (never
+        # ``.get()`` — see get_configured_password for why).
+        correct_password = get_configured_password()
+
+        if not correct_password:
+            st.error(t("password_not_configured"))
+            return False
+
+        # Constant-time comparison to avoid leaking the password via
+        # response-timing differences.
+        if password and hmac.compare_digest(str(password), str(correct_password)):
+            st.session_state.authenticated = True
+            st.session_state.login_failures = 0
+            st.session_state.login_locked_until = 0.0
+            st.rerun()
+        else:
+            st.session_state.login_failures += 1
+            if st.session_state.login_failures >= MAX_LOGIN_ATTEMPTS:
+                st.session_state.login_locked_until = now + LOGIN_LOCKOUT_SECONDS
+                st.session_state.login_failures = 0
+                st.error(t("login_locked", seconds=LOGIN_LOCKOUT_SECONDS))
             else:
                 st.error(t("incorrect_password"))
-        except Exception:
-            st.error(t("password_not_configured"))
 
     return False
 
@@ -337,38 +408,41 @@ def initialize_models_for_wargame(role_assignments: Dict[str, str]) -> Optional[
 
 
 def display_token_usage(models) -> None:
-    """Display token usage statistics."""
+    """Display token usage statistics.
+
+    A single model instance may be shared across multiple wargame roles,
+    so the list is de-duplicated by object identity *before* allocating
+    columns — this keeps the column count and the iteration in sync.
+    """
     st.markdown(f"### {t('token_usage')}")
 
     total_input = 0
     total_output = 0
-    seen_models = set()
 
     if isinstance(models, dict):
         model_list = list(models.values())
     else:
         model_list = models
 
-    cols = st.columns(len(set(id(m) for m in model_list)))
-    col_idx = 0
+    # De-duplicate by identity once, preserving first-seen order.
+    unique_models = list({id(m): m for m in model_list}.values())
 
-    for model in model_list:
-        model_id = id(model)
-        if model_id in seen_models:
-            continue
-        seen_models.add(model_id)
+    if not unique_models:
+        return
 
+    cols = st.columns(len(unique_models))
+
+    for col, model in zip(cols, unique_models):
         input_tokens, output_tokens = model.get_token_usage()
         total_input += input_tokens
         total_output += output_tokens
 
-        with cols[col_idx]:
+        with col:
             st.metric(
                 label=model.format_header(),
                 value=f"{input_tokens + output_tokens:,}",
                 delta=f"{t('input')}: {input_tokens:,} / {t('output')}: {output_tokens:,}"
             )
-        col_idx += 1
 
     st.info(f"**{t('total')}**: {t('input')} {total_input:,} / {t('output')} {total_output:,} ({t('total')} {total_input + total_output:,} {t('tokens')})")
 
@@ -516,9 +590,11 @@ def roundtable_ui():
             display_token_usage(models)
 
         except Exception as e:
+            # Show a friendly message to the user; keep the full traceback
+            # in the server log only (avoids leaking internal paths /
+            # package versions / call chains to the browser).
             st.error(f"{t('error_occurred')}: {e}")
-            import traceback
-            st.code(traceback.format_exc())
+            logger.error("Discussion run failed:\n%s", traceback.format_exc())
 
 
 # =============================================================================
@@ -735,9 +811,10 @@ def wargame_ui():
             display_token_usage(models)
 
         except Exception as e:
+            # Show a friendly message to the user; keep the full traceback
+            # in the server log only.
             st.error(f"{t('error_occurred')}: {e}")
-            import traceback
-            st.code(traceback.format_exc())
+            logger.error("Wargame run failed:\n%s", traceback.format_exc())
 
 
 # =============================================================================
